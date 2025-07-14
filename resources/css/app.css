@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+body{
+    overflow-x: hidden;
+  }
+
+  .invisible-scroll {
+    overflow-y: scroll; /* Aktifkan scroll */
+    scrollbar-width: none; /* Untuk Firefox */
+  }
+  
+  .invisible-scroll::-webkit-scrollbar {
+    display: none; /* Untuk Chrome, Safari, dan Edge */
+  }
+
+
+  @layer components {
+  .primary-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700;
+  }
+  .primary-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-md hover:bg-blue-700;
+  }
+  .danger-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-white bg-red-600 rounded-md hover:bg-red-700;
+  }
+  .danger-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded-md hover:bg-red-700;
+  }
+  .warning-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-white bg-orange-600 rounded-md hover:bg-orange-700;
+  }
+  .warning-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-white bg-orange-600 rounded-md hover:bg-orange-700;
+  }
+  .yellow-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-black bg-yellow-400 rounded-md hover:bg-yellow-700;
+  }
+  .yellow-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-black bg-yellow-400 rounded-md hover:bg-yellow-700;
+  }
+  .success-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-white bg-green-600 rounded-md hover:bg-green-700;
+  }
+  .success-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-white bg-green-600 rounded-md hover:bg-green-700;
+  }
+  .secondary-button-xs {
+    @apply px-2 py-1 text-xs font-semibold text-black shadow rounded-md hover:bg-neutral-200 bg-neutral-100;
+  }
+  .secondary-button-sm {
+    @apply px-3 py-2.5 text-sm font-bold text-black shadow rounded-md hover:bg-neutral-200 bg-neutral-100;
+  }
+
+
+
+  @keyframes matrix {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.matrix-animation::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 0, 0.1),
+    rgba(0, 255, 0, 0.1) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  background-size: 100% 4px;
+  animation: matrix 2s linear infinite;
+  opacity: 0.05;
+}
+  
+}
+  
+  

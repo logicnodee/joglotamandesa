@@ -1,0 +1,178 @@
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { Head, useForm } from "@inertiajs/react";
+import clsx from "clsx";
+import { useEffect, useState } from "react";
+import { PiEye, PiEyeClosed } from "react-icons/pi";
+import Swal from "sweetalert2";
+
+const Edit = ({ auth, userAccount }) => {
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [passwordError, setPasswordError] = useState("");
+
+    const { data, setData, patch, processing } = useForm({
+        name: userAccount.name || "",
+        username: userAccount.username || "",
+        password: "",
+        department: userAccount.department || "",
+        role: userAccount.role || "staff",
+    });
+
+    useEffect(() => {
+        const { password } = data;
+        if (password.length > 0 && password.length < 8) {
+            setPasswordError("Minimal 8 karakter");
+        } else if (/\s/.test(password)) {
+            setPasswordError("Tidak boleh mengandung spasi");
+        } else {
+            setPasswordError("");
+        }
+    }, [data.password]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        patch(route("dashboard.users.update", userAccount.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                Swal.fire({
+                    icon: "success",
+                    title: "Berhasil!",
+                    text: "User berhasil diperbarui.",
+                    confirmButtonColor: "#10B981",
+                });
+            },
+            onError: () => {
+                Swal.fire({
+                    icon: "error",
+                    title: "Gagal!",
+                    text: "Periksa kembali data yang Anda masukkan.",
+                    confirmButtonColor: "#EF4444",
+                });
+            },
+        });
+    };
+
+    return (
+        <AuthenticatedLayout user={auth.user}>
+            <Head title="Edit User" />
+
+            <div className="w-full h-auto bg-white px-2 pt-5 pb-20">
+                <div className="p-4 shadow rounded-md">
+                    <div className="mb-5">
+                        <h1 className="text-xl font-bold text-black">Edit User</h1>
+                        <p className="text-xs font-normal text-black">
+                            Perbarui informasi user pada formulir berikut
+                        </p>
+                    </div>
+                    <form onSubmit={handleSubmit} className="space-y-2">
+                        <div>
+                            <label htmlFor="name" className="text-sm font-medium text-black mb-2 block">
+                                Nama
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                required
+                                id="name"
+                                name="name"
+                                autoComplete="off"
+                                value={data.name}
+                                onChange={(e) => setData("name", e.target.value)}
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="username" className="text-sm font-medium text-black mb-2 block">
+                                Username
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                required
+                                id="username"
+                                name="username"
+                                autoComplete="off"
+                                value={data.username}
+                                onChange={(e) => setData("username", e.target.value)}
+                            />
+                        </div>
+
+                        <div className="relative">
+                            <label htmlFor="password" className="text-sm font-medium text-black mb-2 block">
+                                Password (biarkan kosong jika tidak diubah)
+                            </label>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    className={clsx(
+                                        "w-full border rounded-md py-2.5 px-2 pr-10 text-sm font-normal text-black",
+                                        passwordError ? "border-red-500" : "border-gray-300"
+                                    )}
+                                    id="password"
+                                    name="password"
+                                    autoComplete="off"
+                                    value={data.password}
+                                    onChange={(e) => setData("password", e.target.value)}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                                    tabIndex={-1}
+                                >
+                                    {showPassword ? <PiEyeClosed size={18} /> : <PiEye size={18} />}
+                                </button>
+                            </div>
+                            {passwordError && (
+                                <p className="text-xs text-red-500 mt-1 animate-fade-in">
+                                    {passwordError}
+                                </p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label htmlFor="department" className="text-sm font-medium text-black mb-2 block">
+                                Divisi
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                required
+                                id="department"
+                                name="department"
+                                autoComplete="off"
+                                value={data.department}
+                                onChange={(e) => setData("department", e.target.value)}
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="role" className="text-sm font-medium text-black mb-2 block">
+                                Role
+                            </label>
+                            <select
+                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                required
+                                id="role"
+                                name="role"
+                                value={data.role}
+                                onChange={(e) => setData("role", e.target.value)}
+                            >
+                                <option value="admin">Admin</option>
+                                <option value="staff">Staff</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <button disabled={processing} className="primary-button-sm">
+                                Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </AuthenticatedLayout>
+    );
+};
+
+export default Edit;
