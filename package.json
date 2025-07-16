@@ -26,6 +26,8 @@
         "clsx": "^2.1.1",
         "framer-motion": "^12.15.0",
         "idb": "^8.0.3",
+        "laravel-echo": "^2.1.6",
+        "pusher-js": "^8.4.0",
         "react-chartjs-2": "^5.3.0",
         "react-icons": "^5.5.0",
         "react-router-dom": "^7.6.1",

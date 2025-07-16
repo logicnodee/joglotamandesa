@@ -35,7 +35,7 @@ const formatRupiah = (value) =>
         minimumFractionDigits: 0,
     }).format(value ?? 0);
 
-export default function DashboardIndex({ auth, transactions, dates }) {
+export default function DashboardIndex({ auth, payments, dates }) {
     const [filter, setFilter] = useState("all");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
@@ -45,8 +45,8 @@ export default function DashboardIndex({ auth, transactions, dates }) {
     const startOfMonth = new Date(dates.start_of_month);
     const startOfYear = new Date(dates.start_of_year);
 
-    const filteredTransactions = useMemo(() => {
-        return transactions.filter((tx) => {
+    const filteredPayments = useMemo(() => {
+        return payments.filter((tx) => {
             const date = new Date(tx.created_at);
             if (startDate && endDate) {
                 return date >= new Date(startDate) && date <= new Date(endDate);
@@ -58,15 +58,15 @@ export default function DashboardIndex({ auth, transactions, dates }) {
             if (filter === "year") return date >= startOfYear;
             return true;
         });
-    }, [transactions, filter, startDate, endDate]);
+    }, [payments, filter, startDate, endDate]);
 
     const items = useMemo(
-        () => filteredTransactions?.flatMap?.((tx) => tx.items) ?? [],
-        [filteredTransactions]
+        () => filteredPayments?.flatMap?.((tx) => tx.transaction.items) ?? [],
+        [filteredPayments]
     );
 
-    const totalPendapatan = filteredTransactions.reduce(
-        (sum, tx) => sum + parseFloat(tx.subtotal),
+    const totalPendapatan = filteredPayments.reduce(
+        (sum, tx) => sum + parseFloat(tx.transaction.subtotal),
         0
     );
 
@@ -103,7 +103,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
 
     const grafikPendapatan = useMemo(() => {
         const data = {};
-        for (const tx of filteredTransactions) {
+        for (const tx of filteredPayments) {
             const label = new Date(tx.created_at).toLocaleDateString("id-ID", {
                 day: "2-digit",
                 month: "short",
@@ -124,7 +124,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                 },
             ],
         };
-    }, [filteredTransactions]);
+    }, [filteredPayments]);
 
     const grafikProduk = {
         labels: produkTerlaris.map((item) => item.name),
@@ -189,7 +189,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                                 Total Transaksi
                             </h2>
                             <p className="text-lg font-bold text-blue-700">
-                                {filteredTransactions.length}
+                                {filteredPayments.length}
                             </p>
                         </div>
                     </div>

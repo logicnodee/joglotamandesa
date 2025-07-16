@@ -5,6 +5,8 @@ import clsx from "clsx";
 import Sidebar from "./Components/Sidebar";
 import Swal from "sweetalert2";
 import useSidebarStore from "@/Store/SidebarStore";
+import Pusher from "pusher-js";
+import Echo from "laravel-echo";
 
 export default function AuthenticatedLayout({ children }) {
     const user = usePage().props.auth.user;
@@ -15,11 +17,11 @@ export default function AuthenticatedLayout({ children }) {
     useEffect(() => {
         if (success) {
             Swal.fire({
-                icon: 'success',
-                title: 'Success',
+                icon: "success",
+                title: "Success",
                 text: success,
                 toast: true,
-                position: 'top-end',
+                position: "top-end",
                 timer: 3000,
                 showConfirmButton: false,
             });
@@ -27,20 +29,56 @@ export default function AuthenticatedLayout({ children }) {
 
         if (error) {
             Swal.fire({
-                icon: 'error',
-                title: 'Error',
+                icon: "error",
+                title: "Error",
                 text: error,
                 toast: true,
-                position: 'top-end',
+                position: "top-end",
                 timer: 3000,
                 showConfirmButton: false,
             });
         }
     }, [success, error]);
-    
+
     const name = "Coffee";
-    
+
     const { isSidebarClosed, toggleSidebar } = useSidebarStore();
+
+   const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        window.Pusher = Pusher;
+
+        window.Echo = new Echo({
+            broadcaster: "pusher",
+            key: import.meta.env.VITE_PUSHER_APP_KEY,
+            cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
+            forceTLS: true,
+            encrypted: true,
+        });
+
+        const channel = window.Echo.channel("payment-channel");
+
+        channel.listen(".payment-success", (e) => {
+            const newMessage = `Pesanan masuk atas nama ${e.nama_pelanggan}!`;
+            setMessage(newMessage);
+            console.log(message)
+
+            Swal.fire({
+                icon: "success",
+                title: "Transaksi Baru",
+                text: newMessage,
+                toast: true,
+                position: "top-end",
+                timer: 3000,
+                showConfirmButton: false,
+            });
+        });
+
+        return () => {
+            window.Echo.leave("payment-channel");
+        };
+    }, []);
 
     return (
         <div
@@ -62,7 +100,7 @@ export default function AuthenticatedLayout({ children }) {
                     user={user}
                     isSidebarClosed={isSidebarClosed}
                 />
-                    {children}
+                {children}
             </div>
 
             {/* <BottomNav isDarkMode={isDarkMode} /> */}

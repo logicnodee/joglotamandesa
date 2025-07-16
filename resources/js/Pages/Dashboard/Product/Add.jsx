@@ -11,7 +11,7 @@ const Index = ({ auth, categories, products }) => {
         discount: "",
         // stock: 0,
         is_stock_available: "0", // default: tersedia
-        is_serving_temperature_on: "1", // default: tidak favorit
+        is_serving_temperature_on: "1", // default: tidak tidak aktif
         category_id: "",
     });
 

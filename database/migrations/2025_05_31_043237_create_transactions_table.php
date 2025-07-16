@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('nomor_meja')->nullable();
             $table->string('metode_pembayaran')->nullable();
             $table->enum('jenis_pesanan', ['takeaway', 'dinein'])->default('dinein');
-            $table->enum('status', ['pending', 'paid', 'processing', 'complete'])->default('pending');
+            // $table->enum('status', ['pending', 'paid', 'processing', 'complete'])->default('pending');
             $table->decimal('subtotal', 10, 2);
             $table->softDeletes();
             $table->timestamps();

@@ -236,7 +236,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                             </span>
                             {!isSidebarClosed && (
                                 <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
-                                    Data Transaksi
+                                    Transaksi
                                 </span>
                             )}
                         </Link>

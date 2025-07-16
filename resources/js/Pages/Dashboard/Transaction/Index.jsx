@@ -6,7 +6,7 @@ import { BiPrinter, BiSearch } from "react-icons/bi";
 import { PiHandWithdraw, PiPencilDuotone, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
-const Index = ({ auth, transactions, today_date }) => {
+const Index = ({ auth, payments, today_date }) => {
     const [search, setSearch] = useState("");
     const [perPage, setPerPage] = useState(10);
     const [currentPage, setCurrentPage] = useState(1);
@@ -20,29 +20,29 @@ const Index = ({ auth, transactions, today_date }) => {
     };
 
     // fitur pencarian client side
-    const filteredTransactions = useMemo(() => {
-        return transactions.filter((transaction) =>
-            [transaction.nama_pelanggan, transaction.kode_transaksi]
+    const filteredPayments = useMemo(() => {
+        return payments.filter((payment) =>
+            [payment.transaction.nama_pelanggan, payment.transaction.kode_transaksi]
                 .join(" ")
                 .toLowerCase()
                 .includes(search.toLowerCase())
         );
-    }, [search, transactions]);
+    }, [search, payments]);
 
     // fitur pagination
 
-    const paginatedTransactions = useMemo(() => {
+    const paginatedPayments = useMemo(() => {
         const start = (currentPage - 1) * perPage;
-        return filteredTransactions.slice(start, start + perPage);
-    }, [filteredTransactions, currentPage, perPage]);
+        return filteredPayments.slice(start, start + perPage);
+    }, [filteredPayments, currentPage, perPage]);
 
-    const totalPages = Math.ceil(filteredTransactions.length / perPage);
+    const totalPages = Math.ceil(filteredPayments.length / perPage);
 
-    const handleUpdateTransaction = (e, transactionId) => {
+    const handleUpdateTransaction = (e, paymentId) => {
         e.preventDefault();
 
         router.post(
-            route("dashboard.transactions.update", transactionId),
+            route("dashboard.transactions.update", paymentId),
             {},
             {
                 preserveScroll: true,
@@ -53,25 +53,25 @@ const Index = ({ auth, transactions, today_date }) => {
     // modal dan cetak nota
 
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedTransaction, setSelectedTransaction] = useState(null);
+    const [selectedPayment, setSelectedPayment] = useState(null);
 
-    const openModal = (transaction) => {
-        setSelectedTransaction(transaction);
+    const openModal = (payment) => {
+        setSelectedPayment(payment);
         setIsModalOpen(true);
     };
 
     const closeModal = () => {
         setIsModalOpen(false);
-        setSelectedTransaction(null);
+        setSelectedPayment(null);
     };
 
-    const printTransaction = (transaction) => {
-        const itemsHtml = transaction.items
+    const printPayment = (payment) => {
+        const itemsHtml = payment.transaction.items
             .map(
                 (item) => `
         <div style="display: flex; justify-content: space-between; font-size: 10px;">
           <div>
-            <div>${item.name}</div>
+            <div>${item.name} ${item.note && ` - ${item.note}`}</div>
             <div style="font-size: 9px; color: #555;">
               ${item.quantity} x ${formatRupiah(item.price)} ${
                     item.discount ? `- ${item.discount}%` : ""
@@ -98,22 +98,22 @@ const Index = ({ auth, transactions, today_date }) => {
       <body>
         <div class="text-center bold">Coffee</div>
         <div class="text-center">${new Date(
-            transaction.updated_at
+            payment.updated_at
         ).toLocaleString()}</div>
         <div class="divider"></div>
         <div>
-          <div style="text-transform: uppercase;">Kode: ${transaction.kode_transaksi}</div>
-          <div style="text-transform: uppercase;">Meja: ${transaction.nomor_meja}</div>
-          <div style="text-transform: capitalize;">Pelanggan: ${transaction.nama_pelanggan}</div>
-          <div style="text-transform: capitalize;">Metode: ${transaction.metode_pembayaran}</div>
-          <div>Jenis: ${transaction.jenis_pesanan == 'dinein' ? 'Dine in' : 'Take away'}</div>
+          <div style="text-transform: uppercase;">Kode: ${payment.transaction.kode_transaksi}</div>
+          
+          <div style="text-transform: capitalize;">Pelanggan: ${payment.transaction.nama_pelanggan}</div>
+          <div style="text-transform: capitalize;">Metode: ${payment.payment_method}</div>
+          <div>Jenis: ${payment.transaction.jenis_pesanan == 'dinein' ? 'Dine in' : 'Take away'}</div>
         </div>
         <div class="divider"></div>
         ${itemsHtml}
         <div class="divider"></div>
         <div style="display: flex; justify-content: space-between;" class="bold">
           <span>Subtotal:</span>
-          <span>${formatRupiah(transaction.subtotal)}</span>
+          <span>${formatRupiah(payment.transaction.subtotal)}</span>
         </div>
         <div class="text-center" style="margin-top: 8px;">Terima kasih!</div>
       </body>
@@ -208,9 +208,9 @@ const Index = ({ auth, transactions, today_date }) => {
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Customer
                                     </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                    {/* <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Nomor Meja
-                                    </th>
+                                    </th> */}
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Jenis Order
                                     </th>
@@ -228,8 +228,8 @@ const Index = ({ auth, transactions, today_date }) => {
                                         Action
                                     </th>
                                 </tr>
-                                {paginatedTransactions?.map(
-                                    (transaction, i) => (
+                                {paginatedPayments?.map(
+                                    (payment, i) => (
                                         <tr key={i} className="">
                                             <td className=" capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
                                                 {(currentPage - 1) * perPage +
@@ -238,13 +238,13 @@ const Index = ({ auth, transactions, today_date }) => {
                                             </td>
 
                                             <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.nama_pelanggan}
+                                                {payment.transaction.nama_pelanggan}
                                             </td>
-                                            <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
+                                            {/* <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
                                                 {transaction.nomor_meja}
-                                            </td>
+                                            </td> */}
                                             <td className="py-3 text-start border-b px-3 text-sm font-normal text-black">
-                                                {transaction.jenis_pesanan ==
+                                                {payment.transaction.jenis_pesanan ==
                                                 "takeaway" ? (
                                                     <span>Take away</span>
                                                 ) : (
@@ -255,38 +255,38 @@ const Index = ({ auth, transactions, today_date }) => {
                                             <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
                                                 <span className="px-2 py-1 rounded-md bg-green-50 text-green-700 font-medium">
                                                     {formatRupiah(
-                                                        transaction.subtotal
+                                                        payment.transaction.subtotal
                                                     )}
                                                 </span>
                                             </td>
                                             <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.metode_pembayaran}
+                                                {payment.payment_method}
                                             </td>
 
                                             <td className="py-3 text-start border-b px-3 text-xs font-medium  text-nowrap capitalize">
                                                 <span
                                                     className={clsx(
                                                         "px-2 py-1 rounded-md block text-center",
-                                                        transaction.status ==
-                                                            "belum dibayar"
+                                                        payment.payment_status ==
+                                                            "pending"
                                                             ? "bg-yellow-100 text-orange-600"
                                                             : "bg-blue-50 text-blue-700"
                                                     )}
                                                 >
-                                                    {transaction.status}
+                                                    {payment.payment_status}
                                                 </span>
                                             </td>
 
                                             <td className="text-start px-3 border-b text-sm font-normal text-black">
                                                 <div className="relative flex flex-nowrap items-center shrink-0 justify-end gap-2 py-2">
-                                                    {transaction.status ==
-                                                        "belum dibayar" && (
+                                                    {payment.payment_status ==
+                                                        "pending" && (
                                                         <button
                                                             onClick={(e) =>
                                                                 handleUpdateTransaction(
                                                                     e,
-                                                                    transaction.id,
-                                                                    transaction.status
+                                                                    payment.id,
+                                                                    payment.payment_status
                                                                 )
                                                             }
                                                             className="yellow-button-sm flex flex-nowrap items-center gap-1"
@@ -305,7 +305,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                                     <button
                                                         onClick={() =>
                                                             openModal(
-                                                                transaction
+                                                                payment
                                                             )
                                                         }
                                                         className="primary-button-sm flex shrink-0 items-center gap-1"
@@ -320,8 +320,8 @@ const Index = ({ auth, transactions, today_date }) => {
                                                     </button>
                                                     <button
                                                         onClick={() =>
-                                                            printTransaction(
-                                                                transaction
+                                                            printPayment(
+                                                                payment
                                                             )
                                                         }
                                                         className="danger-button-sm shrink-0 flex items-center gap-1"
@@ -367,7 +367,7 @@ const Index = ({ auth, transactions, today_date }) => {
             </div>
 
             <AnimatePresence>
-                {isModalOpen && selectedTransaction && (
+                {isModalOpen && selectedPayment && (
                     <motion.div
                         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 md:pr-10"
                         initial={{ opacity: 0 }}
@@ -401,7 +401,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                         Customer
                                     </span>
                                     <span className="">
-                                        {selectedTransaction.nama_pelanggan}
+                                        {selectedPayment.transaction.nama_pelanggan}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
@@ -409,23 +409,23 @@ const Index = ({ auth, transactions, today_date }) => {
                                         Kode Transaksi
                                     </span>
                                     <span className="uppercase">
-                                        {selectedTransaction.kode_transaksi}
+                                        {selectedPayment.transaction.kode_transaksi}
                                     </span>
                                 </div>
-                                <div className="flex items-center justify-between mb-2">
+                                {/* <div className="flex items-center justify-between mb-2">
                                     <span className="font-medium">
                                         Nomor Meja
                                     </span>
                                     <span className="uppercase">
-                                        {selectedTransaction.nomor_meja}
+                                        {selectedPayment.nomor_meja}
                                     </span>
-                                </div>
+                                </div> */}
                                 <div className="flex items-center justify-between mb-2">
                                     <span className="font-medium">
                                         Metode Pembayaran
                                     </span>
                                     <span className="capitalize">
-                                        {selectedTransaction.metode_pembayaran}
+                                        {selectedPayment.payment_method}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
@@ -433,24 +433,24 @@ const Index = ({ auth, transactions, today_date }) => {
                                         Jenis Pesanan
                                     </span>
                                     <span className="">
-                                        {selectedTransaction.jenis_pesanan ==
+                                        {selectedPayment.transaction.jenis_pesanan ==
                                         "dinein"
                                             ? "Dine in"
                                             : "Take away"}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">Status</span>
+                                    <span className="font-medium">Payment_status</span>
                                     <span
                                         className={clsx(
                                             "capitalize px-2 py-1 rounded-md text-sm font-medium",
-                                            selectedTransaction.status ==
-                                                "sudah dibayar"
+                                            selectedPayment.payment_status ==
+                                                "success"
                                                 ? "bg-blue-50 text-blue-700"
                                                 : "bg-orange-50 text-orange-700"
                                         )}
                                     >
-                                        {selectedTransaction.status}
+                                        {selectedPayment.payment_status}
                                     </span>
                                 </div>
                             </div>
@@ -464,6 +464,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                     <thead className="bg-gray-100 text-left">
                                         <tr>
                                             <th className="p-2">Nama</th>
+                                            <th className="p-2">Varian</th>
                                             <th className="p-2">Qty</th>
                                             <th className="p-2">Harga</th>
                                             <th className="p-2">Diskon</th>
@@ -471,7 +472,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {selectedTransaction.items.map(
+                                        {selectedPayment.transaction.items.map(
                                             (item) => (
                                                 <tr
                                                     key={
@@ -481,6 +482,9 @@ const Index = ({ auth, transactions, today_date }) => {
                                                 >
                                                     <td className="p-2 font-semibold">
                                                         {item.name}
+                                                    </td>
+                                                    <td className="p-2 text-orange-500 capitalize font-semibold">
+                                                        {item.note}
                                                     </td>
                                                     <td className="p-2">
                                                         {item.quantity}
@@ -510,7 +514,7 @@ const Index = ({ auth, transactions, today_date }) => {
                             <div className="flex items-center justify-between mb-2 mt-2">
                                 <span className="font-medium">Subtotal</span>
                                 <span className="text-blue-600 font-medium">
-                                    {formatRupiah(selectedTransaction.subtotal)}
+                                    {formatRupiah(selectedPayment.transaction.subtotal)}
                                 </span>
                             </div>
                         </motion.div>

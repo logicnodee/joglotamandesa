@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -26,16 +27,39 @@ class TransactionController extends Controller
 
         $today_date = Carbon::now()->translatedFormat('l, d F Y');
 
-        $transactions = Transaction::with('items')
+        $payments = Payment::with('transaction.items')
             ->whereDate('created_at', $today)
             ->orderBy('updated_at', 'desc')
             ->get();
 
         return Inertia::render('Dashboard/Transaction/Index', [
-            'transactions' => $transactions,
+            'payments' => $payments,
             'today_date' => $today_date
         ]);
     }
+    
+    // public function qrTransactions()
+    // {
+    //     $auth = Auth::user();
+    //     if (!$auth) {
+    //         return redirect()->route('login');
+    //     }
+
+    //     Carbon::setLocale('id');
+    //     $today = Carbon::now()->toDateString();
+
+    //     $today_date = Carbon::now()->translatedFormat('l, d F Y');
+
+    //     $transactions = Transaction::with('items')
+    //         ->whereDate('created_at', $today)
+    //         ->orderBy('updated_at', 'desc')
+    //         ->get();
+
+    //     return Inertia::render('Dashboard/Transaction/Index', [
+    //         'transactions' => $transactions,
+    //         'today_date' => $today_date
+    //     ]);
+    // }
 
 
     public function add()
@@ -54,10 +78,10 @@ class TransactionController extends Controller
 
 
 
-    public function update(Transaction $transaction)
+    public function update(Payment $payment)
     {
-        $transaction->update([
-            'status' => 'sudah dibayar',
+        $payment->update([
+            'payment_status' => 'success',
         ]);
 
         return back();
@@ -68,12 +92,13 @@ class TransactionController extends Controller
     {
         $request->validate([
             'nama_pelanggan' => 'required|string',
-            'nomor_meja' => 'nullable|string',
+            // 'nomor_meja' => 'nullable|string',
             'metode_pembayaran' => 'required|string',
             'jenis_pesanan' => 'required|string|in:takeaway,dinein',
             'items' => 'required|array',
             'items.*.id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1',
+            'items.*.note' => 'nullable|string',
         ]);
 
 
@@ -93,6 +118,7 @@ class TransactionController extends Controller
                 'kategori' => optional($product->category)->category_name ?? '-',
                 'quantity' => $item['quantity'],
                 'price' => $product->price,
+                'note' => $item['note'] ?? '',
                 'discount' => $product->discount,
                 'total_price' => $total,
             ];
@@ -103,7 +129,7 @@ class TransactionController extends Controller
         $transaction = Transaction::create([
             'nama_pelanggan' => $request->nama_pelanggan,
             'kode_transaksi' => 'TRX-' . strtoupper(Str::random(8)),
-            'nomor_meja' => $request->nomor_meja,
+            // 'nomor_meja' => $request->nomor_meja,
             'metode_pembayaran' => $request->metode_pembayaran,
             'jenis_pesanan' => $request->jenis_pesanan,
             'subtotal' => $subtotal,
@@ -115,6 +141,11 @@ class TransactionController extends Controller
                 ...$item
             ]);
         }
+
+        Payment::create([
+            'transaction_id' => $transaction->id,
+            'payment_method' => $request->metode_pembayaran,
+        ]);
 
         return redirect()->route('dashboard.transactions')->with('success', 'Transaksi berhasil dibuat');
     }

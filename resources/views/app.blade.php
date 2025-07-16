@@ -23,5 +23,7 @@
     </head>
     <body class="font-sans antialiased">
         @inertia
+
+        <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-W54RCRX52yya0oBf"></script>
     </body>
 </html>

@@ -6,22 +6,24 @@ export const useCartStore = create((set, get) => ({
     cartItems: [],
     isOpenCustomerDetails: false,
 
-    // Tambah ke keranjang
-    handleAddToCart: (product) => {
+    handleAddToCart: (product, temperature = "") => {
         const { cartItems } = get();
-        const existingItem = cartItems.find((item) => item.id === product.id);
+
+        const note = product.is_serving_temperature_on == 0 ? temperature : "";
+
+        const existingItem = cartItems.find(
+            (item) => item.id === product.id && item.note === note
+        );
 
         let updatedCart;
 
         if (existingItem) {
             updatedCart = cartItems.map((item) =>
-                item.id === product.id
+                item.id === product.id && item.note === note
                     ? {
                           ...item,
                           quantity: item.quantity + 1,
-                          total:
-                              (item.quantity + 1) *
-                              (product.total_price || product.price),
+                          total: (item.quantity + 1) * item.total_price,
                       }
                     : item
             );
@@ -40,6 +42,7 @@ export const useCartStore = create((set, get) => ({
                     ),
                     quantity: 1,
                     total: parseFloat(product.total_price || product.price),
+                    note: note,
                 },
             ];
         }
@@ -57,10 +60,10 @@ export const useCartStore = create((set, get) => ({
         });
     },
 
-    increaseQuantity: (productId) => {
+    increaseQuantity: (productId, note = "") => {
         const { cartItems } = get();
         const updated = cartItems.map((item) =>
-            item.id === productId
+            item.id === productId && item.note === note
                 ? {
                       ...item,
                       quantity: item.quantity + 1,
@@ -71,26 +74,78 @@ export const useCartStore = create((set, get) => ({
         set({ cartItems: updated });
     },
 
-    decreaseQuantity: (productId) => {
+    decreaseQuantity: (productId, note = "") => {
+    const { cartItems } = get();
+
+    const updated = cartItems
+        .map((item) => {
+            if (item.id === productId && item.note === note) {
+                if (item.quantity > 1) {
+                    return {
+                        ...item,
+                        quantity: item.quantity - 1,
+                        total: (item.quantity - 1) * item.total_price,
+                    };
+                } else {
+                    return null; 
+                }
+            }
+            return item;
+        })
+        .filter(Boolean);
+
+    set({ cartItems: updated });
+},
+
+
+    removeItem: (productId, note = "") => {
         const { cartItems } = get();
-        const updated = cartItems
-            .map((item) =>
-                item.id === productId && item.quantity > 1
-                    ? {
-                          ...item,
-                          quantity: item.quantity - 1,
-                          total: (item.quantity - 1) * item.total_price,
-                      }
-                    : item
-            )
-            .filter((item) => item.quantity > 0);
+        const updated = cartItems.filter(
+            (item) => !(item.id === productId && item.note === note)
+        );
         set({ cartItems: updated });
     },
 
-    removeItem: (id) => {
+    updateNote: (productId, currentNote, newNote) => {
         const { cartItems } = get();
-        const updated = cartItems.filter((item) => item.id !== id);
-        set({ cartItems: updated });
+        const items = [...cartItems];
+
+        const targetItem = items.find(
+            (item) => item.id === productId && item.note === currentNote
+        );
+        if (!targetItem) return;
+
+        const existingSameNote = items.find(
+            (item) =>
+                item.id === productId &&
+                item.note === newNote &&
+                !(item.id === productId && item.note === currentNote)
+        );
+
+        let updatedItems = items.filter(
+            (item) => !(item.id === productId && item.note === currentNote)
+        );
+
+        if (existingSameNote) {
+            updatedItems = updatedItems.map((item) =>
+                item.id === productId && item.note === newNote
+                    ? {
+                          ...item,
+                          quantity: item.quantity + targetItem.quantity,
+                          total:
+                              (item.quantity + targetItem.quantity) *
+                              item.total_price,
+                      }
+                    : item
+            );
+        } else {
+            updatedItems.push({
+                ...targetItem,
+                note: newNote,
+            });
+        }
+
+        set({ cartItems: updatedItems });
     },
 
     toggleCustomerDetails: () =>

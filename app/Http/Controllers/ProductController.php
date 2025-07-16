@@ -55,7 +55,7 @@ class ProductController extends Controller
         ]);
 
         $is_stock_available = $request->is_stock_available ? 1 : 0;
-        $is_serving_temperature_on = $request->is_serving_temperature_on ? 1 : 0;
+        $is_serving_temperature_on = $request->is_serving_temperature_on == 1 ? 1 : 0;
 
         // Proses gambar ke format .webp
         $image = $request->file('image');

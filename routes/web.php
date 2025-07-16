@@ -1,7 +1,9 @@
 <?php
 
+use App\Events\PaymentSuccess;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
@@ -18,19 +20,37 @@ Route::get('/denied', function () {
     if (!session()->pull('access_denied')) {
         abort(403, 'Forbidden');
     }
-
     return Inertia::render('Landing/Aborted');
 })->name('denied');
 
-Route::middleware('guest', 'throttle:10,1')->group(function () {
+Route::get('/menu', [TransactionController::class, 'show'])->name('menues');
+Route::post('/midtrans/callback', [OrderController::class, 'midtransCallback'])->name('midtrans.callback');
+Route::post('/api/orders', [OrderController::class, 'store'])->name('api.checkout');
+Route::post('/orders/{transaction}/cancel', [OrderController::class, 'cancelOrder']);
+
+Route::get('/test-pusher', function () {
+    broadcast(new PaymentSuccess(999, 'ujang'));
+
+    return 'Event sent';
+});
+
+Route::get('/test', function () {
+    return Inertia::render('Landing/Test');
+})->name('test');
+
+Route::middleware('guest')->group(function () {
     Route::get('/', function () {
         return Inertia::render('Auth/Login', [
             'canLogin' => Route::has('login')
         ]);
     })->name('index');
 
-    Route::get('/menu', [TransactionController::class, 'show'])->name('menues');
+
+
+
     Route::post('/menu/store', [TransactionController::class, 'addNewClientTransaction'])->name('menues.store')->middleware('throttle:5,1');
+
+
     Route::get('/menu/verified/{id}', [TransactionController::class, 'verified'])->name('menues.verified');
     Route::get('/order-history', [TransactionController::class, 'history'])->name('order.history');
     Route::get('/check-order', [TransactionController::class, 'searchOrderHistory'])->name('order.history.search')->middleware('throttle:5,1');
@@ -77,7 +97,10 @@ Route::middleware('auth', 'web')->group(function () {
     Route::get('/dashboard/transactions', [TransactionController::class, 'index'])->name('dashboard.transactions');
     Route::get('/dashboard/transactions/create', [TransactionController::class, 'add'])->name('dashboard.transactions.add');
     Route::post('/dashboard/transactions/store', [TransactionController::class, 'store'])->name('dashboard.transactions.store');
-    Route::post('/dashboard/transactions/{transaction}/update', [TransactionController::class, 'update'])->name('dashboard.transactions.update');
+    Route::post('/dashboard/transactions/{payment}/update', [TransactionController::class, 'update'])->name('dashboard.transactions.update');
+
+
+
 
 
 
@@ -85,7 +108,7 @@ Route::middleware('auth', 'web')->group(function () {
     Route::get('/dashboard/review/products', [ReviewController::class, 'products'])->name('dashboard.reviews.product');
 
 
-    
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

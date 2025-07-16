@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
+        // Vite::prefetch(concurrency: 3);
         // $this->app->booted(function () {
         //     $schedule = $this->app->make(Schedule::class);
 

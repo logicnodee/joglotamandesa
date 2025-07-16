@@ -1,0 +1,12 @@
+fitur
+
+✅
+
+1. perbaiki add transaction
+    1.1 jika produk is_serving_temperature_on maka tambahkan input note dalam bentuk teks
+        misal americano 2. 1 hot 1 iced ✅
+    1.2 ubah nomor meja menjadi nullable untuk pemesanan melalui kasir ✅
+    1.3 ubah input metode pembayaran dan jenis pesanan menjadi radio ✅
+
+2. perbaki halaman transaction index agar menampilkan kolom nomor meja
+3. perbaiki nota untuk pembayaran via kasir agar tidak perlu menampilkan nomor meja
