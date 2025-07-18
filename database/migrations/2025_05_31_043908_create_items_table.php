@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('transaction_id')->nullable();
+            $table->uuid('transaction_id');
             $table->string('name');
             $table->text('image')->nullable();
             $table->string('note')->nullable();

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
@@ -9,15 +10,13 @@ class PaymentSuccess implements ShouldBroadcastNow
 {
     use SerializesModels;
 
-    public $transactionId;
+    public $notificationId;
     public $nama_pelanggan;
-    public $message;
 
-    public function __construct($transactionId, $nama_pelanggan)
+    public function __construct($notificationId, $nama_pelanggan)
     {
-        $this->transactionId = $transactionId;
-        $this->nama_pelanggan = $nama_pelanggan;
-        $this->message = "Transaksi baru atas nama {$nama_pelanggan}!";
+        $this->notificationId = $notificationId;
+        $this->nama_pelanggan = "Transaksi baru atas nama {$nama_pelanggan}!";
     }
 
     public function broadcastOn(): Channel
@@ -30,4 +29,3 @@ class PaymentSuccess implements ShouldBroadcastNow
         return 'payment-success';
     }
 }
-

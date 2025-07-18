@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('notifications', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('nama_pelanggan');
-            // $table->text('text');
-            $table->boolean('is_read')->default(1);
+            $table->text('message');
             $table->timestamps();
         });
     }

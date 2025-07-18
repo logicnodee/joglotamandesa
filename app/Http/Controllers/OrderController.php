@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\PaymentSuccess;
+use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\Product;
@@ -10,7 +11,7 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 use Midtrans\Config;
 use Midtrans\Snap;
 
@@ -34,7 +35,7 @@ class OrderController extends Controller
             'items.*.note' => 'nullable|string',
         ]);
 
-        $items = [];
+        $itemsTemp = [];
         $itemsForMidtrans = [];
         $subtotal = 0;
 
@@ -51,14 +52,10 @@ class OrderController extends Controller
             $total_price = $product->total_price ?? $product->price;
             $total = $total_price * $item['quantity'];
 
-            $items[] = [
-                'name' => $product->name,
-                'image' => $product->image,
-                'kategori' => optional($product->category)->category_name ?? '-',
+            $itemsTemp[] = [
+                'product' => $product,
                 'quantity' => $item['quantity'],
-                'price' => $product->price,
                 'note' => $item['note'] ?? '',
-                'discount' => $product->discount,
                 'total_price' => $total,
             ];
 
@@ -81,6 +78,26 @@ class OrderController extends Controller
             'subtotal' => $subtotal,
         ]);
 
+        $items = [];
+
+        foreach ($itemsTemp as $temp) {
+            $items[] = [
+                'id' => Str::uuid(),
+                'transaction_id' => $transaction->id,
+                'name' => $temp['product']->name,
+                'image' => $temp['product']->image,
+                'kategori' => optional($temp['product']->category)->category_name ?? '-',
+                'quantity' => $temp['quantity'],
+                'price' => $temp['product']->price,
+                'note' => $temp['note'],
+                'discount' => $temp['product']->discount,
+                'total_price' => $temp['total_price'],
+            ];
+        }
+
+        Item::insert($items);
+
+
         Config::$serverKey = config('services.midtrans.server_key');
         Config::$isProduction = config('services.midtrans.is_production');
         Config::$isSanitized = true;
@@ -95,7 +112,6 @@ class OrderController extends Controller
             ],
             "customer_details" => [
                 "first_name" => $request->nama_pelanggan,
-                // "phone" => $request->phone,
             ],
             "item_details" => $itemsForMidtrans,
             "enabled_payments" => $enabledPayments,
@@ -128,7 +144,7 @@ class OrderController extends Controller
 
 
         if (!$orderId) {
-            return response()->json(['message' => 'Invalid request, no order_id found'], 400);
+            return;
         }
 
         // **VALIDASI SIGNATURE KEY**
@@ -136,7 +152,7 @@ class OrderController extends Controller
         $calculatedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $midtransServerKey);
 
         if ($serverSignature !== $calculatedSignature) {
-            return response()->json(['message' => 'Error'], 403);
+            return;
         }
 
         $transaction = Transaction::where('id', $orderId)->first();
@@ -144,7 +160,7 @@ class OrderController extends Controller
 
         if (!$transaction || !$payment) {
 
-            return response()->json(['message' => 'Transaction or Payment not found'], 404);
+            return;
         }
 
         $transactionStatus = $request->transaction_status ?? null;
@@ -162,13 +178,12 @@ class OrderController extends Controller
                 'payment_status' => 'success',
             ]);
 
-
-            broadcast(new PaymentSuccess($transaction->id, $transaction->nama_pelanggan));
-
-            Notification::create([
-                'nama_pelanggan' => $transaction->nama_pelanggan
+            $notification = Notification::create([
+                'nama_pelanggan' => $transaction->nama_pelanggan,
+                'message' => 'Transaksi baru atas nama ' . $transaction->nama_pelanggan,
             ]);
 
+            broadcast(new PaymentSuccess($notification->id, $transaction->nama_pelanggan));
             return response()->noContent();
         }
 
@@ -178,7 +193,7 @@ class OrderController extends Controller
             return response()->noContent();
         }
 
-        return response()->json(['message' => 'Unhandled transaction status'], 400);
+        return;
     }
 
 
@@ -199,5 +214,15 @@ class OrderController extends Controller
             $transaction->delete();
             $payment->delete();
         });
+    }
+
+
+    public function history($transactionId)
+    {
+        $transaction = Transaction::with('items', 'payment')->findOrFail($transactionId);
+
+        return Inertia::render('Landing/OrderHistory', [
+            'transaction' => $transaction,
+        ]);
     }
 }

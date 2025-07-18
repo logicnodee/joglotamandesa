@@ -1,8 +1,8 @@
 <?php
 
-use App\Events\PaymentSuccess;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -23,20 +23,8 @@ Route::get('/denied', function () {
     return Inertia::render('Landing/Aborted');
 })->name('denied');
 
-Route::get('/menu', [TransactionController::class, 'show'])->name('menues');
-Route::post('/midtrans/callback', [OrderController::class, 'midtransCallback'])->name('midtrans.callback');
-Route::post('/api/orders', [OrderController::class, 'store'])->name('api.checkout');
-Route::post('/orders/{transaction}/cancel', [OrderController::class, 'cancelOrder']);
 
-Route::get('/test-pusher', function () {
-    broadcast(new PaymentSuccess(999, 'ujang'));
 
-    return 'Event sent';
-});
-
-Route::get('/test', function () {
-    return Inertia::render('Landing/Test');
-})->name('test');
 
 Route::middleware('guest')->group(function () {
     Route::get('/', function () {
@@ -49,11 +37,14 @@ Route::middleware('guest')->group(function () {
 
 
     Route::post('/menu/store', [TransactionController::class, 'addNewClientTransaction'])->name('menues.store')->middleware('throttle:5,1');
+    Route::get('/menu', [TransactionController::class, 'show'])->name('menues');
+    Route::post('/midtrans/callback', [OrderController::class, 'midtransCallback'])->name('midtrans.callback');
+    Route::post('/api/orders', [OrderController::class, 'store'])->name('api.checkout')->middleware('throttle:5,1');
+    Route::post('/orders/{transaction}/cancel', [OrderController::class, 'cancelOrder']);
+
+    Route::get('/order-history/{transaction}', [OrderController::class, 'history'])->name('order.history');
 
 
-    Route::get('/menu/verified/{id}', [TransactionController::class, 'verified'])->name('menues.verified');
-    Route::get('/order-history', [TransactionController::class, 'history'])->name('order.history');
-    Route::get('/check-order', [TransactionController::class, 'searchOrderHistory'])->name('order.history.search')->middleware('throttle:5,1');
 });
 
 
@@ -72,6 +63,11 @@ Route::middleware('auth', 'web')->group(function () {
     });
 
 
+    Route::get('/api/notifications', [NotificationController::class, 'index']);
+    Route::post('/api/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+
+
+
     Route::get('/dashboard/categories', [CategoryController::class, 'index'])->name('dashboard.categories');
     Route::get('/dashboard/categories/add', [CategoryController::class, 'add'])->name('dashboard.categories.add');
     Route::post('/dashboard/categories/store', [CategoryController::class, 'store'])->name('dashboard.categories.store');
@@ -87,8 +83,6 @@ Route::middleware('auth', 'web')->group(function () {
     Route::post('/dashboard/products/store', [ProductController::class, 'store'])->name('dashboard.products.store');
     Route::get('/dashboard/products/edit/{product}', [ProductController::class, 'edit'])->name('dashboard.products.edit');
     Route::post('/dashboard/products/update/{product}', [ProductController::class, 'update'])->name('dashboard.products.update');
-    // Route::post('/dashboard/products/favorite-switch/{product}', [ProductController::class, 'switchFavorite'])
-    //     ->name('dashboard.products.favorite.switch');
     Route::post('/dashboard/products/bulk-delete', [ProductController::class, 'bulkDelete'])->name('dashboard.products.bulkDelete');
     Route::delete('/dashboard/products/{product}', [ProductController::class, 'destroy'])->name('dashboard.products.destroy');
 
@@ -98,10 +92,6 @@ Route::middleware('auth', 'web')->group(function () {
     Route::get('/dashboard/transactions/create', [TransactionController::class, 'add'])->name('dashboard.transactions.add');
     Route::post('/dashboard/transactions/store', [TransactionController::class, 'store'])->name('dashboard.transactions.store');
     Route::post('/dashboard/transactions/{payment}/update', [TransactionController::class, 'update'])->name('dashboard.transactions.update');
-
-
-
-
 
 
     Route::get('/dashboard/review/transactions', [ReviewController::class, 'transactions'])->name('dashboard.reviews.transaction');

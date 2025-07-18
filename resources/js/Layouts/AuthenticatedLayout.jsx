@@ -44,7 +44,9 @@ export default function AuthenticatedLayout({ children }) {
 
     const { isSidebarClosed, toggleSidebar } = useSidebarStore();
 
-   const [message, setMessage] = useState("");
+    const [message, setMessage] = useState("");
+    const [hasNewNotification, setHasNewNotification] = useState(false);
+
 
     useEffect(() => {
         window.Pusher = Pusher;
@@ -60,20 +62,20 @@ export default function AuthenticatedLayout({ children }) {
         const channel = window.Echo.channel("payment-channel");
 
         channel.listen(".payment-success", (e) => {
-            const newMessage = `Pesanan masuk atas nama ${e.nama_pelanggan}!`;
-            setMessage(newMessage);
-            console.log(message)
+    const newMessage = `Pesanan masuk atas nama ${e.nama_pelanggan}!`;
+    setMessage(newMessage);
+    setHasNewNotification(true);
 
-            Swal.fire({
-                icon: "success",
-                title: "Transaksi Baru",
-                text: newMessage,
-                toast: true,
-                position: "top-end",
-                timer: 3000,
-                showConfirmButton: false,
-            });
-        });
+    Swal.fire({
+        icon: "success",
+        title: "Transaksi Baru",
+        text: newMessage,
+        toast: true,
+        position: "top-end",
+        timer: 3000,
+        showConfirmButton: false,
+    });
+});
 
         return () => {
             window.Echo.leave("payment-channel");
@@ -99,6 +101,8 @@ export default function AuthenticatedLayout({ children }) {
                     name={name}
                     user={user}
                     isSidebarClosed={isSidebarClosed}
+                     isNewMessageReceive={hasNewNotification} 
+                     onNotificationRead={() => setHasNewNotification(false)}
                 />
                 {children}
             </div>

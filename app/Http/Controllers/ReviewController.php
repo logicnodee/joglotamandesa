@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Models\Payment;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,12 +19,12 @@ class ReviewController extends Controller
             return redirect()->route('login');
         }
 
-        $transactions = Transaction::where('status', 'sudah dibayar')->with('items')
+        $payments = Payment::where('payment_status', 'success')->with('transaction.items')
             ->orderBy('updated_at', 'desc')
             ->get();
 
         return Inertia::render('Dashboard/Review/Transaction', [
-            'transactions' => $transactions,
+            'payments' => $payments,
         ]);
     }
 
@@ -38,8 +39,8 @@ class ReviewController extends Controller
         $start = $request->input('start_date');
         $end = $request->input('end_date');
 
-        $items = Item::with(['transaction'])
-            ->whereHas('transaction', fn($q) => $q->where('status', 'sudah dibayar'))
+        $items = Item::with(['transaction.payment'])
+            ->whereHas('transaction.payment', fn($q) => $q->where('payment_status', 'success'))
             ->get();
 
         if ($start && $end) {

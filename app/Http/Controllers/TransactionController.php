@@ -38,28 +38,6 @@ class TransactionController extends Controller
         ]);
     }
     
-    // public function qrTransactions()
-    // {
-    //     $auth = Auth::user();
-    //     if (!$auth) {
-    //         return redirect()->route('login');
-    //     }
-
-    //     Carbon::setLocale('id');
-    //     $today = Carbon::now()->toDateString();
-
-    //     $today_date = Carbon::now()->translatedFormat('l, d F Y');
-
-    //     $transactions = Transaction::with('items')
-    //         ->whereDate('created_at', $today)
-    //         ->orderBy('updated_at', 'desc')
-    //         ->get();
-
-    //     return Inertia::render('Dashboard/Transaction/Index', [
-    //         'transactions' => $transactions,
-    //         'today_date' => $today_date
-    //     ]);
-    // }
 
 
     public function add()
@@ -220,39 +198,11 @@ class TransactionController extends Controller
         return redirect()->route('menues.verified', $transaction->id)->with('success', 'Pesanan berhasil dibuat');
     }
 
-    public function verified($id)
-    {
-        $transaction = Transaction::with('items')->find($id);
-
-        if (!$transaction) {
-            return redirect()->route('menues');
-        }
-
-        return Inertia::render('Landing/Verified', [
-            'transaction' => $transaction,
-        ]);
-    }
 
     public function history()
     {
         return Inertia::render('Landing/OrderHistory');
     }
 
-    public function searchOrderHistory(Request $request)
-    {
-        $search = $request->input('search');
-
-        $transaction = null;
-
-        if ($search) {
-            $transaction = Transaction::with('items')
-                ->where('kode_transaksi', $search)
-                ->first();
-        }
-
-        return Inertia::render('Landing/OrderHistory', [
-            'transaction' => $transaction,
-            'search' => $search
-        ]);
-    }
+    
 }

@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, router, useForm } from "@inertiajs/react";
 import clsx from "clsx";
 import { useEffect, useMemo, useState } from "react";
 import { BiCart, BiSearch } from "react-icons/bi";
@@ -85,7 +85,8 @@ const Menu = ({ categories }) => {
                     setData("items", []);
                     setIsLoading(false);
 
-                    // kirim push notification pusher
+                    router.get(route("order.history", { id: transaction_id }));
+
                 },
                 onPending: async function () {
                     Swal.fire({

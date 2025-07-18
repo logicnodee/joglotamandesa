@@ -61,7 +61,15 @@ class User extends Authenticatable
         }
     }
 
-    public function logs(){
+    public function logs()
+    {
         return $this->hasMany(Log::class);
+    }
+
+    public function notifications()
+    {
+        return $this->belongsToMany(Notification::class, 'notification_users')
+            ->withPivot('read_at')
+            ->withTimestamps();
     }
 }

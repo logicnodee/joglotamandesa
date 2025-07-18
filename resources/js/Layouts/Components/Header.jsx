@@ -3,7 +3,7 @@ import clsx from "clsx";
 
 import { Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
-import { BsList, BsBoxSeam, BsDatabase } from "react-icons/bs";
+import { BsList, BsBoxSeam, BsDatabase, BsBell } from "react-icons/bs";
 import {
     PiChartBarDuotone,
     PiChartLineUp,
@@ -13,9 +13,17 @@ import {
     PiUser,
     PiUserCircleGear,
 } from "react-icons/pi";
-import { BiCategoryAlt, BiChevronDown, BiChevronRight, BiLogOut } from "react-icons/bi";
+import {
+    BiCategoryAlt,
+    BiChevronDown,
+    BiChevronRight,
+    BiLogOut,
+} from "react-icons/bi";
+import axios from "axios";
+import { motion, AnimatePresence } from "framer-motion";
 
-const Header = ({ isSidebarClosed, user, name }) => {
+
+const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificationRead }) => {
     const [isOpenDropdown, setIsOpenDropdown] = useState(false);
 
     const { url } = usePage();
@@ -28,6 +36,32 @@ const Header = ({ isSidebarClosed, user, name }) => {
     const toggleOpenDropdown = () => {
         setIsDropdownOpen(!isDropdownOpen);
     };
+
+    // const handleNotificationClick = () => {
+    //     openOffCanvasNotification();
+    //     if (typeof onNotificationRead === "function") {
+    //         onNotificationRead();
+    //     }
+    // };
+
+    const [showOffCanvas, setShowOffCanvas] = useState(false);
+    const [notifications, setNotifications] = useState([]);
+
+    const toggleOffCanvas = async () => {
+        setShowOffCanvas(!showOffCanvas);
+
+        if (!showOffCanvas) {
+            try {
+                const response = await axios.get("/api/notifications");
+                setNotifications(response.data);
+                await axios.post("/api/notifications/read-all");
+                onNotificationRead();
+            } catch (err) {
+                console.error("Gagal mengambil notifikasi:", err);
+            }
+        }
+    };
+
     return (
         <div
             className={clsx(
@@ -51,6 +85,12 @@ const Header = ({ isSidebarClosed, user, name }) => {
                 </h1>
             </div>
             <div className="flex items-center gap-3">
+                <button onClick={toggleOffCanvas} className="relative">
+                    <BsBell className="w-5 h-5" />
+                    {isNewMessageReceive && (
+                        <div className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></div>
+                    )}
+                </button>
                 <button
                     onClick={toggleDropdown}
                     className="w-10 h-10 rounded-full overflow-hidden transition-all"
@@ -147,7 +187,11 @@ const Header = ({ isSidebarClosed, user, name }) => {
                         </li>
 
                         {isDropdownOpen && (
-                            <div className={clsx("bg-neutral-50 md:hidden p-3 space-y-2 rounded-md")}>
+                            <div
+                                className={clsx(
+                                    "bg-neutral-50 md:hidden p-3 space-y-2 rounded-md"
+                                )}
+                            >
                                 {user?.role == "admin" && (
                                     <li>
                                         <Link
@@ -297,6 +341,44 @@ const Header = ({ isSidebarClosed, user, name }) => {
                     </ul>
                 </div>
             )}
+
+            <AnimatePresence>
+                {showOffCanvas && (
+                    <motion.div
+                        initial={{ x: "100%" }}
+                        animate={{ x: 0 }}
+                        exit={{ x: "100%" }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-0 right-0 w-80 h-full bg-white shadow-lg z-50 p-4 overflow-y-auto border-l"
+                    >
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-lg font-bold">Notifikasi</h2>
+                            <button className="primary-button-sm" onClick={() => setShowOffCanvas(false)}>
+                                Tutup
+                            </button>
+                        </div>
+                        {notifications.length > 0 ? (
+                            notifications.map((notif) => (
+                                <div
+                                    key={notif.id}
+                                    className="mb-2 border-b pb-2"
+                                >
+                                    <p className="text-sm font-semibold">
+                                        {notif.nama_pelanggan}
+                                    </p>
+                                    <p className="text-sm text-gray-700">
+                                        {notif.message}
+                                    </p>
+                                </div>
+                            ))
+                        ) : (
+                            <p className="text-gray-500">
+                                Tidak ada notifikasi.
+                            </p>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
