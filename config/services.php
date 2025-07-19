@@ -40,6 +40,10 @@ return [
         'client_key' => env('MIDTRANS_CLIENT_KEY'),
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
+'beams' => [
+    'instance_id' => env('VITE_PUSHER_BEAMS_INSTANCE_ID'),
+    'secret_key' => env('VITE_PUSHER_BEAMS_SECRET_ID'),
+],
 
 
 

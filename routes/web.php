@@ -13,16 +13,12 @@ use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-
-
-
 Route::get('/denied', function () {
     if (!session()->pull('access_denied')) {
         abort(403, 'Forbidden');
     }
     return Inertia::render('Landing/Aborted');
 })->name('denied');
-
 
 
 
@@ -103,6 +99,8 @@ Route::middleware('auth', 'web')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+
 
 
 

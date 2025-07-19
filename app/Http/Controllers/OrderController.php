@@ -8,12 +8,14 @@ use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Midtrans\Config;
 use Midtrans\Snap;
+use Pusher\PushNotifications\PushNotifications;
 
 class OrderController extends Controller
 {
@@ -27,7 +29,6 @@ class OrderController extends Controller
         $request->validate([
             'nama_pelanggan' => 'required|string',
             'nomor_meja' => 'required|string',
-            'metode_pembayaran' => 'required|string',
             'jenis_pesanan' => 'required|string|in:takeaway,dinein',
             'items' => 'required|array',
             'items.*.id' => 'required|exists:products,id',
@@ -73,7 +74,7 @@ class OrderController extends Controller
             'nama_pelanggan' => $request->nama_pelanggan,
             'kode_transaksi' => 'TRX-' . strtoupper(Str::random(8)),
             'nomor_meja' => $request->nomor_meja,
-            'metode_pembayaran' => $request->metode_pembayaran,
+            'metode_pembayaran' => 'transfer',
             'jenis_pesanan' => $request->jenis_pesanan,
             'subtotal' => $subtotal,
         ]);
@@ -124,7 +125,7 @@ class OrderController extends Controller
         Payment::create([
             'transaction_id' => $transaction->id,
             'midtrans_transaction_id' => null,
-            'payment_method' => $request->metode_pembayaran,
+            'payment_method' => 'transfer',
         ]);
 
         return response()->json([
@@ -183,6 +184,24 @@ class OrderController extends Controller
                 'message' => 'Transaksi baru atas nama ' . $transaction->nama_pelanggan,
             ]);
 
+            $beams = new PushNotifications([
+                'instanceId' => config('services.beams.instance_id'),
+                'secretKey' => config('services.beams.secret_key'),
+            ]);
+
+            $beams->publishToInterests(
+                ['role.admin', 'role.staff'],
+                [
+                    'web' => [
+                        'notification' => [
+                            'title' => 'Transaksi Baru',
+                            'body' => "Pesanan baru dari {$transaction->nama_pelanggan}",
+                            'deep_link' => url('/admin/transactions'),
+                        ],
+                    ],
+                ]
+            );
+
             broadcast(new PaymentSuccess($notification->id, $transaction->nama_pelanggan));
             return response()->noContent();
         }
@@ -224,5 +243,28 @@ class OrderController extends Controller
         return Inertia::render('Landing/OrderHistory', [
             'transaction' => $transaction,
         ]);
+    }
+
+    public function sendBeamsNotification($userId, $message)
+    {
+        $beamsClient = new PushNotifications([
+            "instanceId" => config('services.beams.instance_id'),
+            "secretKey" => config('services.beams.secret_key'),
+        ]);
+
+        $publishResponse = $beamsClient->publishToUsers(
+            [$userId], // pastikan userId sudah terdaftar di beams
+            [
+                "web" => [
+                    "notification" => [
+                        "title" => "Transaksi Baru",
+                        "body" => $message,
+                        "deep_link" => url('/order-history'),
+                    ],
+                ],
+            ]
+        );
+
+        return $publishResponse;
     }
 }

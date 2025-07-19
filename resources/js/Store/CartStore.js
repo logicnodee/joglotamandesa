@@ -75,28 +75,27 @@ export const useCartStore = create((set, get) => ({
     },
 
     decreaseQuantity: (productId, note = "") => {
-    const { cartItems } = get();
+        const { cartItems } = get();
 
-    const updated = cartItems
-        .map((item) => {
-            if (item.id === productId && item.note === note) {
-                if (item.quantity > 1) {
-                    return {
-                        ...item,
-                        quantity: item.quantity - 1,
-                        total: (item.quantity - 1) * item.total_price,
-                    };
-                } else {
-                    return null; 
+        const updated = cartItems
+            .map((item) => {
+                if (item.id === productId && item.note === note) {
+                    if (item.quantity > 1) {
+                        return {
+                            ...item,
+                            quantity: item.quantity - 1,
+                            total: (item.quantity - 1) * item.total_price,
+                        };
+                    } else {
+                        return null;
+                    }
                 }
-            }
-            return item;
-        })
-        .filter(Boolean);
+                return item;
+            })
+            .filter(Boolean);
 
-    set({ cartItems: updated });
-},
-
+        set({ cartItems: updated });
+    },
 
     removeItem: (productId, note = "") => {
         const { cartItems } = get();
@@ -148,9 +147,24 @@ export const useCartStore = create((set, get) => ({
         set({ cartItems: updatedItems });
     },
 
-    toggleCustomerDetails: () =>
-        set((state) => ({
-            isOpenCustomerDetails: !state.isOpenCustomerDetails,
-        })),
-    closeModal: () => set({ isOpenCustomerDetails: false }),
+    toggleCustomerDetails: () => {
+        set((state) => {
+            const isOpen = !state.isOpenCustomerDetails;
+
+            if (isOpen) {
+                document.body.classList.add("overflow-hidden");
+            } else {
+                document.body.classList.remove("overflow-hidden");
+            }
+
+            return {
+                isOpenCustomerDetails: isOpen,
+            };
+        });
+    },
+
+    closeModal: () => {
+        document.body.classList.remove("overflow-hidden");
+        set({ isOpenCustomerDetails: false });
+    },
 }));

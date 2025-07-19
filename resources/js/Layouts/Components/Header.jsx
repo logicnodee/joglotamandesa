@@ -1,6 +1,9 @@
 /* eslint-disable react/prop-types */
 import clsx from "clsx";
-
+import dayjs from "dayjs";
+// Aktifkan plugin
+import relativeTime from 'dayjs/plugin/relativeTime';
+dayjs.extend(relativeTime);
 import { Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import { BsList, BsBoxSeam, BsDatabase, BsBell } from "react-icons/bs";
@@ -369,6 +372,9 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                     <p className="text-sm text-gray-700">
                                         {notif.message}
                                     </p>
+                                    <span className="text-xs font-normal text-black">
+                        {dayjs(notif.created_at).fromNow()}
+                    </span>
                                 </div>
                             ))
                         ) : (

@@ -24,6 +24,20 @@ const OrderHistory = ({ transaction }) => {
             </nav>
 
             <div className="pt-28 pb-32 lg:pb-0">
+                <div className="flex items-center justify-center mb-5">
+                    <img
+                        src="/assets/check.png"
+                        className="w-[40%] md:w-[20%] lg:w-[10%] translate-x-3"
+                        alt=""
+                    />
+                </div>
+                <h1 className="text-xl font-bold text-black text-center">
+                    Berhasil membuat pesanan
+                </h1>
+                <p className="text-xs font-normal text-black max-w-[300px] text-center mx-auto">
+                    Pesanan anda akan segera diproses dan akan diantarkan
+                    langsung ke meja anda🤗
+                </p>
                 <div className="mt-5 flex flex-col items-center ">
                     <div className="mx-auto w-[90%] md:w-[70%] lg:w-[50%]">
                         <div className="flex items-center justify-between mb-2">

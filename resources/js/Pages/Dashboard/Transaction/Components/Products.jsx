@@ -105,7 +105,7 @@ const Products = ({
                         <div
                             key={i}
                             // onClick={() => handleAddToCart(product)}
-                            className="cursor-pointer p-4 rounded-md border bg-white hover:shadow-md transition duration-200"
+                            className="p-4 rounded-md border bg-white hover:shadow-md"
                         >
                             <img
                                 src={`/storage/${product.image}`}
@@ -141,11 +141,6 @@ const Products = ({
                                     </p>
                                 )}
 
-                                {product.is_serving_temperature_on == 1 && (
-                                    <div className="text-sm font-bold text-black px-3 py-1 rounded-md bg-neutral-50">
-                                        Hot / Iced
-                                    </div>
-                                )}
                             </div>
                             {product.is_serving_temperature_on == 0 ? (
                                 <div className="grid grid-cols-2 gap-2 mt-2">
@@ -154,7 +149,7 @@ const Products = ({
                                         onClick={() =>
                                             handleAddToCart(product, "hot")
                                         }
-                                        className="px-3 py-2 rounded-md bg-red-500 text-white text-sm font-bold"
+                                        className="px-3 py-1.5 border border-blue-500 rounded-md text-blue-700 text-xs font-bold"
                                     >
                                         Hot
                                     </button>
@@ -163,7 +158,7 @@ const Products = ({
                                         onClick={() =>
                                             handleAddToCart(product, "iced")
                                         }
-                                        className="px-3 py-2 rounded-md bg-blue-500 text-white text-sm font-bold"
+                                        className="px-3 py-1.5 border border-transparent rounded-md bg-blue-500 text-white text-xs font-bold"
                                     >
                                         Iced
                                     </button>
@@ -172,7 +167,7 @@ const Products = ({
                                 <button
                                 type="button"    
                                 onClick={() => handleAddToCart(product)}
-                                    className="px-3 py-2 rounded-md bg-blue-700 text-white text-sm font-bold mt-2"
+                                    className="px-3 py-1.5 rounded-md bg-blue-500 text-white text-xs font-bold mt-2 w-full"
                                 >
                                     Tambah ke Keranjang
                                 </button>

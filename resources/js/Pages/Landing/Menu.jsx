@@ -20,7 +20,6 @@ const Menu = ({ categories }) => {
         website: "",
         nama_pelanggan: "",
         nomor_meja: "",
-        metode_pembayaran: "transfer",
         jenis_pesanan: "dinein",
         items: [],
     });
@@ -35,7 +34,6 @@ const Menu = ({ categories }) => {
         if (
             !data.nama_pelanggan ||
             !data.nomor_meja ||
-            !data.metode_pembayaran ||
             !data.jenis_pesanan ||
             data.items.length === 0
         ) {
@@ -58,7 +56,6 @@ const Menu = ({ categories }) => {
             const response = await axios.post(route("api.checkout"), {
                 nama_pelanggan: data.nama_pelanggan,
                 nomor_meja: data.nomor_meja,
-                metode_pembayaran: data.metode_pembayaran,
                 jenis_pesanan: data.jenis_pesanan,
                 website: data.website,
                 items: data.items,
@@ -80,7 +77,6 @@ const Menu = ({ categories }) => {
                     setData("website", "");
                     setData("nama_pelanggan", "");
                     setData("nomor_meja", "");
-                    setData("metode_pembayaran", "transfer");
                     setData("jenis_pesanan", "dinein");
                     setData("items", []);
                     setIsLoading(false);
@@ -189,25 +185,6 @@ const Menu = ({ categories }) => {
         });
     }, [searchTerm, selectedCategory, allProducts]);
 
-    const [showNavbar, setShowNavbar] = useState(true);
-    const [lastScrollY, setLastScrollY] = useState(0);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            const currentScrollY = window.scrollY;
-
-            if (currentScrollY > lastScrollY && currentScrollY > 80) {
-                setShowNavbar(false);
-            } else {
-                setShowNavbar(true);
-            }
-
-            setLastScrollY(currentScrollY);
-        };
-
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, [lastScrollY]);
 
     return (
         <>
@@ -215,8 +192,7 @@ const Menu = ({ categories }) => {
 
             <nav
                 className={clsx(
-                    "fixed top-0 py-4 left-0 right-0 bg-white z-50 transition-transform duration-300",
-                    showNavbar ? "translate-y-0" : "-translate-y-full"
+                    "fixed top-0 py-4 left-0 right-0 bg-white z-50 transition-transform duration-300"
                 )}
             >
                 <div className="flex items-center justify-between border-b px-4 pr-6 lg:pr-20 pb-4 md:px-10 lg:px-20">
@@ -309,7 +285,7 @@ const Menu = ({ categories }) => {
 
             <form
                 
-                className="w-full h-auto px-2 pb-20 overflow-x-hidden pt-48 md:pt-48 md:px-10 lg:px-20"
+                className="w-full h-auto px-2 pb-32 overflow-x-hidden pt-48 md:pt-48 md:px-10 lg:px-20"
             >
                 {/* jika sidebar menutup maka g */}
 

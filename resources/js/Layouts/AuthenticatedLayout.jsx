@@ -62,20 +62,28 @@ export default function AuthenticatedLayout({ children }) {
         const channel = window.Echo.channel("payment-channel");
 
         channel.listen(".payment-success", (e) => {
-    const newMessage = `Pesanan masuk atas nama ${e.nama_pelanggan}!`;
-    setMessage(newMessage);
-    setHasNewNotification(true);
+            const newMessage = `Transaksi baru atas nama ${e.nama_pelanggan}!`;
+            setMessage(newMessage);
+            setHasNewNotification(true);
 
-    Swal.fire({
-        icon: "success",
-        title: "Transaksi Baru",
-        text: newMessage,
-        toast: true,
-        position: "top-end",
-        timer: 3000,
-        showConfirmButton: false,
-    });
-});
+            Swal.fire({
+                title: "🚀 Transaksi Baru Diterima!",
+                html: `<strong>${newMessage}</strong>`,
+                icon: "success",
+                background: "#f0f9ff",
+                color: "#333",
+                showConfirmButton: true,
+                confirmButtonText: "Lihat Detail",
+                customClass: {
+                    popup: "rounded-xl shadow-lg border border-blue-200",
+                    title: "text-lg font-semibold",
+                    confirmButton:
+                        "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md",
+                },
+                timer: 5000,
+                timerProgressBar: true,
+            });
+        });
 
         return () => {
             window.Echo.leave("payment-channel");
@@ -101,8 +109,8 @@ export default function AuthenticatedLayout({ children }) {
                     name={name}
                     user={user}
                     isSidebarClosed={isSidebarClosed}
-                     isNewMessageReceive={hasNewNotification} 
-                     onNotificationRead={() => setHasNewNotification(false)}
+                    isNewMessageReceive={hasNewNotification}
+                    onNotificationRead={() => setHasNewNotification(false)}
                 />
                 {children}
             </div>

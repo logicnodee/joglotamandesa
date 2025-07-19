@@ -6,8 +6,8 @@ import Swal from "sweetalert2";
 import Products from "./Components/Products";
 import MobileFooter from "./Components/MobileFooter";
 import clsx from "clsx";
-import { BiChevronDown } from "react-icons/bi";
-import { PiTrashDuotone } from "react-icons/pi";
+import { BiChevronDown, BiSolidChevronDown } from "react-icons/bi";
+import { PiMinusBold, PiPlusBold, PiTrashDuotone } from "react-icons/pi";
 
 const Index = ({ auth, categories }) => {
     const [searchTerm, setSearchTerm] = useState("");
@@ -267,21 +267,21 @@ const Index = ({ auth, categories }) => {
                 {/* forms */}
                 <div
                     className={clsx(
-                        "space-y-2 bg-white transition-all duration-700 md:rounded-none rounded-t-xl border-l py-4 px-4 bottom-0 left-0 overflow-y-auto md:left-auto right-0 fixed z-[999]",
+                        "space-y-2 bg-white transition-all duration-700 md:rounded-none border-l py-4 px-4 bottom-0 left-0 overflow-y-auto md:left-auto right-0 fixed z-[999]",
                         isSidebarClosed
                             ? "md:w-[32vw] lg:w-[27vw]"
                             : "md:w-[30vw] lg:w-[23vw]",
                         isOpenForm
-                            ? "md:translate-y-0 top-20 md:top-0"
+                            ? "md:translate-y-0 top-0 md:top-0"
                             : "top-[100%] md:top-0"
                         // isOpenCustomerDetails && "!hidden"
                     )}
                 >
                     <div
                         onClick={toggleForm}
-                        className="flex items-center md:hidden py-2 justify-center text-blue-700 text-sm font-medium border border-blue-700 rounded-md "
+                        className="flex items-center md:hidden fixed right-5 py-2 px-3 justify-center text-blue-700 border border-blue-700 bg-white text-xs font-normal rounded-md "
                     >
-                        <BiChevronDown className="animate-pulse" /> Sembunyikan
+                        <BiSolidChevronDown className="w-5 h-5" /> Sembunyikan
                     </div>
                     <div className="">
                         <div>
@@ -289,7 +289,9 @@ const Index = ({ auth, categories }) => {
                                 Detail Transaksi
                             </h2>
 
-                            <div>
+                            <hr />
+
+                            <div className="mt-5">
                                 <label
                                     htmlFor="nama_pelanggan"
                                     className="text-sm font-medium mb-1 text-black block"
@@ -316,7 +318,7 @@ const Index = ({ auth, categories }) => {
                                 <div className="text-sm font-medium mb-1 text-black block">
                                     Metode Pembayaran
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="grid grid-cols-2 text-center gap-2">
                                     {["tunai", "transfer"].map((item) => (
                                         <label
                                             key={item}
@@ -355,7 +357,7 @@ const Index = ({ auth, categories }) => {
                                 <div className="text-sm font-medium mb-1 text-black block">
                                     Jenis Pesanan
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="grid grid-cols-2 text-center gap-2">
                                     {["dinein", "takeaway"].map((item) => (
                                         <label
                                             key={item}
@@ -399,9 +401,9 @@ const Index = ({ auth, categories }) => {
                             {cartItems.map((item, i) => (
                                 <div
                                     key={i}
-                                    className="flex items-center justify-between mb-3 border-b pb-3"
+                                    className="flex items-start justify-between mb-3 border-b pb-3 relative"
                                 >
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-start gap-2">
                                         <img
                                             src={`/storage/${item.image}`}
                                             className="w-10 h-10 rounded-md"
@@ -411,8 +413,50 @@ const Index = ({ auth, categories }) => {
                                             <span className="block text-xs lg:text-sm font-medium lg:font-bold">
                                                 {item.name}
                                             </span>
+                                            {item.note != "" && (
+                                                <div className="flex gap-1.5 mt-1.5">
+                                                    {["hot", "iced"].map(
+                                                        (noteOption) => (
+                                                            <label
+                                                                key={noteOption}
+                                                                className={clsx(
+                                                                    "cursor-pointer px-4 py-1 rounded-md text-xs font-medium border",
+                                                                    item.note ===
+                                                                        noteOption
+                                                                        ? "border-blue-700 text-blue-700"
+                                                                        : "border-neutral-200 text-black"
+                                                                )}
+                                                            >
+                                                                <input
+                                                                    type="radio"
+                                                                    name={`note-${item.id}-${i}`}
+                                                                    value={
+                                                                        noteOption
+                                                                    }
+                                                                    checked={
+                                                                        item.note ===
+                                                                        noteOption
+                                                                    }
+                                                                    onChange={() =>
+                                                                        updateNote(
+                                                                            item.id,
+                                                                            item.note,
+                                                                            noteOption
+                                                                        )
+                                                                    }
+                                                                    className="hidden"
+                                                                />
+                                                                {noteOption ===
+                                                                "hot"
+                                                                    ? "Hot"
+                                                                    : "Iced"}
+                                                            </label>
+                                                        )
+                                                    )}
+                                                </div>
+                                            )}
                                             <div className="flex gap-2 items-center">
-                                                <div className="flex items-center mt-1.5 border rounded-md w-max">
+                                                <div className="flex items-center mt-1.5 border bg-white rounded-md w-max py-1">
                                                     <button
                                                         type="button"
                                                         onClick={() =>
@@ -424,9 +468,9 @@ const Index = ({ auth, categories }) => {
                                                                         : "")
                                                             )
                                                         }
-                                                        className="lg:px-3 px-2 lg:py-0 py-1 border-r text-black text-xs font-medium"
+                                                        className="lg:px-3 px-2 text-black text-sm font-medium"
                                                     >
-                                                        -
+                                                        <PiMinusBold />
                                                     </button>
                                                     <span className="px-3 lg:text-sm text-xs font-normal">
                                                         {item.quantity}
@@ -442,75 +486,29 @@ const Index = ({ auth, categories }) => {
                                                                         : "")
                                                             )
                                                         }
-                                                        className="lg:px-3 px-2 lg:py-0 py-1 border-l text-black text-xs font-medium"
+                                                        className="lg:px-3 px-2 text-black text-sm font-medium"
                                                     >
-                                                        +
+                                                        <PiPlusBold />
                                                     </button>
                                                 </div>
-
-                                                <div className="flex items-center mt-1.5 border rounded-md w-max"></div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div>
-                                        {item.note != '' && (
-                                            <div>
-                                            {["hot", "iced"].map(
-                                                (noteOption) => (
-                                                    <label
-                                                        key={noteOption}
-                                                        className={clsx(
-                                                            "cursor-pointer px-4 py-2 rounded-md text-xs font-medium border",
-                                                            item.note ===
-                                                                noteOption
-                                                                ? "bg-blue-500 text-white"
-                                                                : "bg-white text-black"
-                                                        )}
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            name={`note-${item.id}-${i}`}
-                                                            value={noteOption}
-                                                            checked={
-                                                                item.note ===
-                                                                noteOption
-                                                            }
-                                                            onChange={() =>
-                                                                updateNote(
-                                                                    item.id,
-                                                                    item.note,
-                                                                    noteOption
-                                                                )
-                                                            }
-                                                            className="hidden"
-                                                        />
-                                                        {noteOption === "hot"
-                                                            ? "Hot"
-                                                            : "Iced"}
-                                                    </label>
-                                                )
-                                            )}
-                                        </div>
-                                        )}
-
-                                        <div className="flex lg:items-center items-end justify-end lg:justify-start lg:flex-row flex-col lg:gap-5 relative">
-                                            <span className="block lg:text-sm text-xs font-medium lg:order-1 order-2">
-                                                {formatRupiah(item.total)}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                className="w-7 h-7 lg:-top-7 -top-10 right-0 flex items-center justify-center text-red-700 order-1 lg:order-2"
-                                                onClick={() =>
-                                                    removeItem(
-                                                        item.id,
-                                                        item.note
-                                                    )
-                                                }
-                                            >
-                                                <PiTrashDuotone />
-                                            </button>
-                                        </div>
+                                    <div className="self-end">
+                                        <span className="block lg:text-sm text-xs font-medium">
+                                            {formatRupiah(item.total)}
+                                        </span>
                                     </div>
+
+                                    <button
+                                        type="button"
+                                        className="w-7 h-7 flex items-center absolute top-0 right-0 justify-center text-red-700 order-1 lg:order-2"
+                                        onClick={() =>
+                                            removeItem(item.id, item.note)
+                                        }
+                                    >
+                                        <PiTrashDuotone />
+                                    </button>
                                 </div>
                             ))}
 
@@ -518,7 +516,7 @@ const Index = ({ auth, categories }) => {
                                 <span className="text-sm font-bold text-black">
                                     Total
                                 </span>
-                                <span className="text-sm font-bold text-black lg:pr-10">
+                                <span className="text-sm font-bold text-black">
                                     {formatRupiah(
                                         cartItems.reduce(
                                             (sum, item) => sum + item.total,
@@ -533,7 +531,7 @@ const Index = ({ auth, categories }) => {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="primary-button-sm"
+                                className="primary-button-sm w-full"
                             >
                                 Buat Pesanan
                             </button>

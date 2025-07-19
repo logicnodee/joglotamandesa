@@ -6,6 +6,15 @@
 
         <title inertia>{{ config('app.name', 'Coffee') }}</title>
 
+        <meta property="og:title" content="Point of Sales - Nexiro " />
+<meta property="og:description" content="Digital Solution For Point Of Sales" />
+<meta property="og:url" content="https://coffee.nexiro.tech" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://coffee.nexiro.tech/image.JPG" />
+<meta property="og:image:type" content="image/JPG" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -25,5 +34,24 @@
         @inertia
 
         <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-W54RCRX52yya0oBf"></script>
+@auth
+    @if (in_array(auth()->user()->role, ['admin', 'staff']))
+        <script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>
+        <script>
+            const beamsClient = new PusherPushNotifications.Client({
+                instanceId: '{{ config('services.beams.instance_id') }}',
+            });
+
+            beamsClient.start()
+                .then(() => {
+                    const role = '{{ auth()->user()->role }}';
+                    return beamsClient.addDeviceInterest('role.' + role);
+                })
+                .catch([]);
+        </script>
+    @endif
+@endauth
+
+
     </body>
 </html>
