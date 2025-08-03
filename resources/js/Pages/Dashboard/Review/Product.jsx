@@ -199,7 +199,7 @@ export default function ProductReview({
         <AuthenticatedLayout user={auth.user}>
             <Head title="Review Produk Terjual" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
+            <div className="w-full px-2 pt-5 pb-32">
                 <h1 className="text-xl font-bold text-black mb-2">
                     Review Produk Terjual
                 </h1>

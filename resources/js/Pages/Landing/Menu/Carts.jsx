@@ -16,14 +16,14 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
         <AnimatePresence>
             {isOpenCustomerDetails && (
                 <motion.div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     onClick={closeModal}
                     exit={{ opacity: 0 }}
                 >
                     <motion.div
-                        className="bg-white shadow-xl lg:px-6 p-6 pb-32 pt-28 lg:pb-6 lg:pt-6 relative overflow-y-auto min-h-screen max-h-screen min-w-full lg:min-h-0 lg:min-w-0 lg:max-w-3xl lg:rounded-md"
+                        className="bg-gray-50 shadow-xl lg:px-6 lg:pb-6 lg:pt-6 relative overflow-y-auto min-h-screen max-h-[80vh] min-w-full lg:min-h-0 lg:min-w-0 lg:max-w-3xl lg:rounded-md"
                         initial={{ scale: 0.9, opacity: 0 }}
                         onClick={(e) => e.stopPropagation()}
                         animate={{ scale: 1, opacity: 1 }}
@@ -32,17 +32,18 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                     >
                         <button
                             type="button"
-                            className="lg:absolute fixed z-[999] lg:top-4 lg:right-4 right-0 lg:left-auto left-0 top-0 flex items-center gap-1 lg:bg-transparent lg:px-2 px-6 lg:border-none border-b lg:py-1 py-4 bg-white lg:rounded-md justify-between"
+                            className="fixed z-[999] lg:top-4 lg:right-4 right-0 lg:left-auto left-0 top-0 flex items-center gap-1 lg:bg-transparent lg:px-2 px-6 lg:py-1 py-4 bg-white lg:rounded-md justify-between"
                             onClick={closeModal}
                         >
-                            <h1 className="lg:hidden text-sm font-bold text-black mb-5 mt-4">
-                                Informasi Pesanan
+                            <h1 className="lg:hidden text-sm font-bold text-black ">
+                                Checkout
                             </h1>
-                            <PiX className="lg:w-4 lg:h-4 w-7 h-7 lg:text-black text-black/70" />{" "}
+                            <PiX className="w-7 h-7 lg:text-white text-black/70" />{" "}
                         </button>
 
-                        <div className="grid md:grid-cols-3 md:gap-10">
-                            <div className="">
+                        <div className="grid md:grid-cols-3 gap-2 md:gap-10 py-36 lg:py-0">
+                            <div className="bg-white px-5 py-3">
+                                <h1 className="text-sm font-bold text-black mb-5">Informasi Pelanggan</h1>
                                 <div className="lg:mb-3 mb-2">
                                     <input
                                         type="hidden"
@@ -54,7 +55,7 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                                     />
                                     <label
                                         htmlFor="nama_pelanggan"
-                                        className="text-sm font-medium mb-1 text-black lg:text-black block"
+                                        className="text-sm font-normal mb-1 text-black/75 block"
                                     >
                                         Atas Nama
                                     </label>
@@ -78,7 +79,7 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                                 <div className="lg:mb-3 mb-2">
                                     <label
                                         htmlFor="nomor_meja"
-                                        className="text-sm font-medium mb-1 text-black lg:text-black block"
+                                        className="text-sm font-normal mb-1 text-black/75 block"
                                     >
                                         Nomor Meja
                                     </label>
@@ -99,18 +100,17 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                                     />
                                 </div>
 
-                                
                                 <div className="lg:mb-3 mb-2">
                                     <label
                                         htmlFor="jenis_pesanan"
-                                        className="text-sm font-medium mb-1 text-black lg:text-black block"
+                                        className="text-sm font-normal mb-1 text-black/75 block"
                                     >
                                         Jenis Pesanan
                                     </label>
                                     <select
                                         autoComplete="off"
                                         type="text"
-                                        className="w-full bg-neutral-50 border rounded-md py-2 px-2 text-sm font-normal text-black"
+                                        className="w-full bg-neutral-50 border rounded-md py-2.5 px-2 text-sm font-normal text-black"
                                         id="jenis_pesanan"
                                         value={data.jenis_pesanan}
                                         onChange={(e) =>
@@ -130,162 +130,184 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                             </div>
 
                             <div className="md:col-span-2">
-                                <div className="mb-5 border-b pb-3 mt-5">
-                                    <h1 className="text-sm font-bold text-black">
-                                        Item Pembelian
-                                    </h1>
-                                </div>
-                                {cartItems.map((item, i) => (
-                                    <div
-                                                                        key={i}
-                                                                        className="flex items-start justify-between mb-3 border-b pb-3 relative"
+                                <div className="px-5 py-3 bg-white">
+                                    <div className="">
+                                        <h1 className="text-sm font-bold text-black">
+                                            Detail Pesanan
+                                        </h1>
+                                    </div>
+                                    {cartItems.map((item, i) => (
+                                        <div
+                                            key={i}
+                                            className="flex justify-between mt-5 h-full border-b border-neutral-50 pb-3"
+                                        >
+                                            <div className="flex flex-col justify-between ">
+                                                <div className="block text-sm font-medium lg:font-bold">
+                                                    {item.name}
+                                                </div>
+                                                <div>
+                                                    {item.note != "" && (
+                                                        <div className="flex gap-1.5 mt-1.5">
+                                                            {[
+                                                                "hot",
+                                                                "iced",
+                                                            ].map(
+                                                                (
+                                                                    noteOption
+                                                                ) => (
+                                                                    <label
+                                                                        key={
+                                                                            noteOption
+                                                                        }
+                                                                        className={clsx(
+                                                                            "cursor-pointer px-4 py-1 rounded-xl text-xs font-medium border",
+                                                                            item.note ===
+                                                                                noteOption
+                                                                                ? "bg-green-50 border-green-700 text-green-700"
+                                                                                : "border-neutral-200 text-green-700"
+                                                                        )}
                                                                     >
-                                                                        <div className="flex items-start gap-2">
-                                                                            <img
-                                                                                src={`/storage/${item.image}`}
-                                                                                className="w-10 h-10 rounded-md"
-                                                                                alt=""
-                                                                            />
-                                                                            <div>
-                                                                                <span className="block text-xs lg:text-sm font-medium lg:font-bold">
-                                                                                    {item.name}
-                                                                                </span>
-                                                                                {item.note != "" && (
-                                                                                    <div className="flex gap-1.5 mt-1.5">
-                                                                                        {["hot", "iced"].map(
-                                                                                            (noteOption) => (
-                                                                                                <label
-                                                                                                    key={noteOption}
-                                                                                                    className={clsx(
-                                                                                                        "cursor-pointer px-4 py-1 rounded-md text-xs font-medium border",
-                                                                                                        item.note ===
-                                                                                                            noteOption
-                                                                                                            ? "border-blue-700 text-blue-700"
-                                                                                                            : "border-neutral-200 text-black"
-                                                                                                    )}
-                                                                                                >
-                                                                                                    <input
-                                                                                                        type="radio"
-                                                                                                        name={`note-${item.id}-${i}`}
-                                                                                                        value={
-                                                                                                            noteOption
-                                                                                                        }
-                                                                                                        checked={
-                                                                                                            item.note ===
-                                                                                                            noteOption
-                                                                                                        }
-                                                                                                        onChange={() =>
-                                                                                                            updateNote(
-                                                                                                                item.id,
-                                                                                                                item.note,
-                                                                                                                noteOption
-                                                                                                            )
-                                                                                                        }
-                                                                                                        className="hidden"
-                                                                                                    />
-                                                                                                    {noteOption ===
-                                                                                                    "hot"
-                                                                                                        ? "Hot"
-                                                                                                        : "Iced"}
-                                                                                                </label>
-                                                                                            )
-                                                                                        )}
-                                                                                    </div>
-                                                                                )}
-                                                                                <div className="flex gap-2 items-center">
-                                                                                    <div className="flex items-center mt-1.5 border bg-white rounded-md w-max py-1">
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() =>
-                                                                                                decreaseQuantity(
-                                                                                                    item.id,
-                                                                                                    (item.note =
-                                                                                                        item.note
-                                                                                                            ? item.note
-                                                                                                            : "")
-                                                                                                )
-                                                                                            }
-                                                                                            className="lg:px-3 px-2 text-black text-sm font-medium"
-                                                                                        >
-                                                                                            <PiMinusBold />
-                                                                                        </button>
-                                                                                        <span className="px-3 lg:text-sm text-xs font-normal">
-                                                                                            {item.quantity}
-                                                                                        </span>
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() =>
-                                                                                                increaseQuantity(
-                                                                                                    item.id,
-                                                                                                    (item.note =
-                                                                                                        item.note
-                                                                                                            ? item.note
-                                                                                                            : "")
-                                                                                                )
-                                                                                            }
-                                                                                            className="lg:px-3 px-2 text-black text-sm font-medium"
-                                                                                        >
-                                                                                            <PiPlusBold />
-                                                                                        </button>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div className="self-end">
-                                                                            <span className="block lg:text-sm text-xs font-medium">
-                                                                                {formatRupiah(item.total)}
-                                                                            </span>
-                                                                        </div>
-                                    
-                                                                        <button
-                                                                            type="button"
-                                                                            className="w-7 h-7 flex items-center absolute top-0 right-0 justify-center text-red-700 order-1 lg:order-2"
-                                                                            onClick={() =>
-                                                                                removeItem(item.id, item.note)
+                                                                        <input
+                                                                            type="radio"
+                                                                            name={`note-${item.id}-${i}`}
+                                                                            value={
+                                                                                noteOption
                                                                             }
-                                                                        >
-                                                                            <PiTrashDuotone />
-                                                                        </button>
-                                                                    </div>
-                                ))}
+                                                                            checked={
+                                                                                item.note ===
+                                                                                noteOption
+                                                                            }
+                                                                            onChange={() =>
+                                                                                updateNote(
+                                                                                    item.id,
+                                                                                    item.note,
+                                                                                    noteOption
+                                                                                )
+                                                                            }
+                                                                            className="hidden"
+                                                                        />
+                                                                        {noteOption ===
+                                                                        "hot"
+                                                                            ? "Hot"
+                                                                            : "Iced"}
+                                                                    </label>
+                                                                )
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="block lg:text-sm text-xs font-medium">
+                                                    {formatRupiah(item.total)}
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                <div className="w-14 h-14 rounded-md overflow-hidden flex items-center justify-center">
+                                                    <img
+                                                        src={`/storage/${item.image}`}
+                                                        className="w-full h-full object-cover"
+                                                        alt=""
+                                                    />
+                                                </div>
 
-                                <div className="flex items-center justify-between text-sm font-bold mt-3">
-                                    <span className="text-sm text-black">
-                                        Subtotal{" "}
-                                    </span>
-                                    <span>
-                                        {formatRupiah(
-                                            cartItems.reduce(
-                                                (sum, item) => sum + item.total,
-                                                0
-                                            )
-                                        )}
-                                    </span>
+                                                <div className="flex items-center gap-10">
+                                                    <button
+                                                        type="button"
+                                                        className="text-sm font-bold text-green-700"
+                                                        onClick={() =>
+                                                            removeItem(
+                                                                item.id,
+                                                                item.note
+                                                            )
+                                                        }
+                                                    >
+                                                        Hapus
+                                                    </button>
+
+                                                    <div className="">
+                                                        <div className="flex items-center mt-1.5 border bg-white border-green-700 rounded-2xl w-max">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    decreaseQuantity(
+                                                                        item.id,
+                                                                        (item.note =
+                                                                            item.note
+                                                                                ? item.note
+                                                                                : "")
+                                                                    )
+                                                                }
+                                                                className="lg:px-4 py-1.5 px-3 text-green-700 text-sm font-medium"
+                                                            >
+                                                                -
+                                                            </button>
+                                                            <span className="px-1 py-1.5 lg:text-sm text-green-700 text-xs font-normal">
+                                                                {item.quantity}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    increaseQuantity(
+                                                                        item.id,
+                                                                        (item.note =
+                                                                            item.note
+                                                                                ? item.note
+                                                                                : "")
+                                                                    )
+                                                                }
+                                                                className="lg:px-4 py-1.5 px-3 text-green-700 text-sm font-medium"
+                                                            >
+                                                                +
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className=" mt-2 px-5 pt-3 pb-20 bg-white">
+                                    <div className="text-sm font-bold text-black mb-3">
+                                        Rincian Pembayaran
+                                    </div>
+                                    <div className="flex items-center justify-between text-sm font-bold">
+                                        <span className="text-sm font-normal text-black">
+                                            Total Pembayaran{" "}
+                                        </span>
+                                        <span>
+                                            {formatRupiah(
+                                                cartItems.reduce(
+                                                    (sum, item) =>
+                                                        sum + item.total,
+                                                    0
+                                                )
+                                            )}
+                                        </span>
+                                    </div>
+
+                                    <div className="mt-5">
+                                        <h1 className="text-xs font-bold text-black">
+                                            Kebijakan Pembatalan
+                                        </h1>
+                                        <p className="text-xs font-normal text-black/75">
+                                            Anda tidak dapat melakukan
+                                            pembatalan atau perubahan apapun
+                                            pada pesanan setelah melakukan
+                                            pembayaran
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex bg-white lg:bg-transparent justify-between lg:justify-end border-t lg:mt-4 lg:pt-3 fixed z-[999] bottom-0 left-0 right-0 lg:static ">
-                            <div className="lg:hidden py-3 px-5">
-                                <span className="block text-xs font-normal text-black">
-                                    Subtotal
-                                </span>
-                                <span className="block text-xl font-bold text-blue-700">
-                                    {formatRupiah(
-                                        cartItems.reduce(
-                                            (sum, item) => sum + item.total,
-                                            0
-                                        )
-                                    )}
-                                </span>
-                            </div>
+                        <div className="bg-white lg:bg-transparent fixed z-[999] pb-8 lg:pb-0 pt-3 px-5 bottom-0 left-0 right-0 lg:static">
                             <button
-                                className="primary-button-sm rounded-none lg:rounded-md py-3 px-5"
+                                className="bg-green-800 text-white text-sm font-bold lg:rounded-md py-3 px-5 block w-full rounded-3xl"
                                 disabled={isLoading}
                                 onClick={handleCheckout}
                                 type="submit"
                             >
-                                Buat pesanan
+                                Pesan Sekarang
                             </button>
                         </div>
                     </motion.div>

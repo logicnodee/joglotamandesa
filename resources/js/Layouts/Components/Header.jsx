@@ -132,13 +132,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
                                     url == "/profile" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiUserCircleGear className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Profil
                                 </span>
                             </Link>
@@ -150,13 +150,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
                                     url == "/dashboard" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiChartPieDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Dashboard
                                 </span>
                             </Link>
@@ -174,7 +174,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                     <span className="">
                                         <BsDatabase className="w-5 h-5" />
                                     </span>
-                                    <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                    <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                         Manajemen Data
                                     </span>
                                 </div>
@@ -202,13 +202,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                             className={clsx(
                                                 "flex items-center gap-2 transition rounded-md group",
                                                 url == "/dashboard/users" &&
-                                                    "text-white font-bold bg-blue-500 px-2"
+                                                    "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
                                             )}
                                         >
                                             <span className="">
                                                 <PiUser className="w-5 h-5" />
                                             </span>
-                                            <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                            <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                                 Pengguna
                                             </span>
                                         </Link>
@@ -220,13 +220,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                         className={clsx(
                                             "flex items-center gap-2 transition rounded-md group",
                                             url == "/dashboard/categories" &&
-                                                "text-white font-bold bg-blue-500 px-2"
+                                                "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
                                         )}
                                     >
                                         <span className="">
                                             <BiCategoryAlt className="w-5 h-5" />
                                         </span>
-                                        <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                        <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                             Kategori Produk
                                         </span>
                                     </Link>
@@ -237,13 +237,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                         className={clsx(
                                             "flex items-center gap-2 transition rounded-md group",
                                             url == "/dashboard/products" &&
-                                                "text-white font-bold bg-blue-500 px-2"
+                                                "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
                                         )}
                                     >
                                         <span className="">
                                             <BsBoxSeam className="w-5 h-5" />
                                         </span>
-                                        <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                        <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                             Produk
                                         </span>
                                     </Link>
@@ -258,13 +258,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
                                     url == "/dashboard/transactions/create" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiNotePencilDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Transaksi Baru
                                 </span>
                             </Link>
@@ -274,15 +274,14 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 href={route("dashboard.transactions")}
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
-                                    isSidebarClosed ? "p-2" : "pl-2",
                                     url == "/dashboard/transactions" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiHandCoins className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Data Transaksi
                                 </span>
                             </Link>
@@ -295,13 +294,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
                                     url == "/dashboard/review/transactions" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiChartBarDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Laporan Penjualan
                                 </span>
                             </Link>
@@ -312,13 +311,13 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 className={clsx(
                                     "flex items-center gap-2 transition rounded-md group",
                                     url == "/dashboard/review/products" &&
-                                        "text-white font-bold bg-blue-500"
+                                        "text-blue-700 font-bold bg-blue-50 pl-3"
                                 )}
                             >
                                 <span className="">
                                     <PiChartLineUp className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Review Produk
                                 </span>
                             </Link>
@@ -330,7 +329,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 as="button"
                                 href={route("logout")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group bg-red-500 text-white font-bold w-full py-2 px-2"
+                                    "flex items-center gap-2 transition rounded-md group border border-red-500 text-red-500 lg:bg-red-50  font-bold w-full lg:py-2 py-2.5 px-2"
                                 )}
                             >
                                 <span className="">

@@ -219,17 +219,17 @@ const Menu = ({ categories }) => {
                         >
                             <BiCart />
 
-                            <div className="absolute w-5 h-5 text-xs font-medium rounded-full bg-blue-600 text-white flex items-center justify-center -top-3 -right-4">
+                            <div className="absolute w-5 h-5 text-xs font-medium rounded-full bg-green-600 text-white flex items-center justify-center -top-3 -right-4">
                                 {cartItems.length}
                             </div>
                         </button>
                     </div>
                 </div>
 
-                <div className={clsx("flex mb-5 px-4 md:px-10 lg:px-20 pt-4 ")}>
-                    <h1 className="text-3xl md:mb-0 lg:text-3xl font-bold text-black">
+                <div className={clsx("flex mb-5 lg:mb-0 px-4 md:px-10 lg:px-20 pt-4 ")}>
+                    <h1 className="text-xl md:mb-0 lg:text-3xl font-bold text-black">
                         Daftar Menu{" "}
-                        <span className="block text-sm font-normal">
+                        <span className="block text-xs font-normal">
                             Klik produk untuk menambahkan ke keranjang
                         </span>
                     </h1>
@@ -246,10 +246,10 @@ const Menu = ({ categories }) => {
                         <button
                             type="button"
                             className={clsx(
-                                "text-xs md:text-sm px-3 md:px-5 py-1 rounded-md text-nowrap shrink-0",
+                                "text-xs md:text-sm px-5 md:px-5 py-2 rounded-2xl text-nowrap shrink-0",
                                 selectedCategory === null
-                                    ? "bg-black text-white"
-                                    : "bg-neutral-50 text-black"
+                                    ? "bg-green-50  text-green-700 border font-bold border-green-700"
+                                    : "bg-white text-neutral-700 border font-normal border-neutral-200"
                             )}
                             onClick={() => setSelectedCategory(null)}
                         >
@@ -262,10 +262,10 @@ const Menu = ({ categories }) => {
                                 type="button"
                                 key={i}
                                 className={clsx(
-                                    "text-xs md:text-sm px-3 md:px-5 py-1 rounded-md text-nowrap",
+                                    "text-xs md:text-sm px-5 md:px-5 py-2 rounded-2xl text-nowrap",
                                     selectedCategory === category.category_name
-                                        ? "bg-black text-white"
-                                        : "bg-neutral-50 text-black"
+                                        ? "bg-green-50  text-green-700 border font-bold border-green-700"
+                                        : "bg-white text-neutral-700 border font-normal border-neutral-200"
                                 )}
                                 onClick={() =>
                                     setSelectedCategory(

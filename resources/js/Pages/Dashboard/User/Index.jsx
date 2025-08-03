@@ -127,7 +127,7 @@ const Index = ({ auth, users }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Data Pengguna" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
+            <div className="w-full px-2 pt-5 pb-32">
                 <div className="md:flex items-center justify-between">
                     <h1 className="text-xl font-bold text-black">Data Pengguna</h1>
                     <span className="md:text-sm text-xs font-normal text-black/70">

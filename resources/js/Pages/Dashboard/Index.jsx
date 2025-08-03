@@ -177,7 +177,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Dashboard" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
+            <div className="w-full px-2 pt-5 pb-32">
                 {/* Ringkasan */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="bg-white shadow p-4 rounded-md flex items-center gap-3">

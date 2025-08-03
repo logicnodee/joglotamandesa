@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 const useSidebarStore = create((set) => ({
-    isSidebarClosed: true,
+    isSidebarClosed: false,
     toggleSidebar: () => set((state) => ({ isSidebarClosed: !state.isSidebarClosed })),
 }));
 

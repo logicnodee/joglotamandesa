@@ -244,7 +244,7 @@ const Index = ({ auth, categories }) => {
 
             <form
                 onSubmit={handleSubmit}
-                className="w-full h-auto px-2 pt-5 pb-20 overflow-x-hidden"
+                className="w-full px-2 pt-5 pb-32 overflow-x-hidden"
             >
                 <Products
                     isSidebarClosed={isSidebarClosed}

@@ -121,7 +121,7 @@ const Transaction = ({ auth, payments }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Laporan Penjualan" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
+            <div className="w-full px-2 pt-5 pb-32">
                 <div className="md:flex items-center justify-between">
                     <h1 className="text-xl font-bold text-black">
                         Laporan Penjualan

@@ -93,7 +93,7 @@ export default function AuthenticatedLayout({ children }) {
     return (
         <div
             className={clsx(
-                "relative overflow-x-hidden h-screen lg:grid grid-cols-1 gap-3 max-w-screen-sm md:max-w-full bg-white transition-all duration-1000",
+                "relative overflow-x-hidden md:h-screen lg:grid grid-cols-1 gap-3 max-w-screen-sm md:max-w-full bg-white transition-all duration-1000",
                 isSidebarClosed ? "md:pl-20 lg:pl-28" : "md:pl-56 lg:pl-72"
             )}
         >
