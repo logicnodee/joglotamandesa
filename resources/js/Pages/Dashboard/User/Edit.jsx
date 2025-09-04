@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import BackButton from "@/Layouts/Components/BackButton";
 import { Head, useForm } from "@inertiajs/react";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
@@ -56,10 +57,12 @@ const Edit = ({ auth, userAccount }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Edit User" />
 
-            <div className="w-full h-auto bg-white px-2 pt-5 pb-20">
-                <div className="p-4 shadow rounded-md">
+            <div className="w-full h-auto bg-white px-2 pt-5 pb-20 mt-5 rounded-3xl shadow-xl">
+                <div className="p-4">
                     <div className="mb-5">
-                        <h1 className="text-xl font-bold text-black">Edit User</h1>
+                                                <BackButton link={'dashboard.users'} />
+                        
+                        <h1 className="text-xl font-bold text-black mt-2">Edit User</h1>
                         <p className="text-xs font-normal text-black">
                             Perbarui informasi user pada formulir berikut
                         </p>
@@ -164,7 +167,7 @@ const Edit = ({ auth, userAccount }) => {
                         </div>
 
                         <div>
-                            <button disabled={processing} className="primary-button-sm">
+                            <button disabled={processing} className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl">
                                 Update
                             </button>
                         </div>

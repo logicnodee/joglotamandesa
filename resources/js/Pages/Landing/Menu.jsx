@@ -143,20 +143,6 @@ const Menu = ({ categories }) => {
         }
     };
 
-    // const handleSubmit = (e) => {
-    //     e.preventDefault();
-    //     post(route("menues.store"), {
-    //         onSuccess: () => {
-    //             setData("website", "");
-    //             setData("nama_pelanggan", "");
-    //             setData("nomor_meja", "");
-    //             setData("metode_pembayaran", "");
-    //             setData("jenis_pesanan", "dinein");
-    //             setData("items", []);
-    //         },
-    //     });
-    // };
-
     const formatRupiah = (number) => {
         return new Intl.NumberFormat("id-ID", {
             style: "currency",
@@ -196,7 +182,7 @@ const Menu = ({ categories }) => {
                 )}
             >
                 <div className="flex items-center justify-between border-b px-4 pr-6 lg:pr-20 pb-4 md:px-10 lg:px-20">
-                    <h1 className="text-sm font-bold text-black">Coffee</h1>
+                    <h1 className="text-sm font-bold text-black">Cinamon</h1>
                     <div className="flex items-center gap-5">
                         <form className="pl-3 pr-2 shadow bg-neutral-50 flex items-center rounded-md gap-2">
                             <label htmlFor="search">

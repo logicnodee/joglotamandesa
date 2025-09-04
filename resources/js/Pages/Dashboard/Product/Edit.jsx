@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import BackButton from "@/Layouts/Components/BackButton";
 import { Head, useForm, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useRef, useState } from "react";
@@ -12,7 +13,8 @@ const Edit = ({ auth, categories, product }) => {
         image: null,
         price: product.price || "",
         discount: product.discount || "",
-        // stock: product.stock || "",
+        stock: product.stock || "",
+        min_stock: product.min_stock || "",
         is_stock_available: product.is_stock_available === 0 ? 0 : 1,
         is_serving_temperature_on: product.is_serving_temperature_on === 0 ? 0 : 1,
         category_id: product.category_id || "",
@@ -106,10 +108,12 @@ const Edit = ({ auth, categories, product }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Update Product" />
 
-            <div className="w-full h-auto bg-white px-2 pt-5 pb-20">
-                <div className="p-4 shadow rounded-md">
+            <div className="w-full h-auto bg-white px-2 pt-5 pb-20 mt-5 rounded-3xl shadow-xl">
+                <div className="p-4">
                     <div className="mb-5">
-                        <h1 className="text-xl font-bold text-black">
+                                                <BackButton link={'dashboard.products'} />
+                        
+                        <h1 className="text-xl font-bold text-black mt-2">
                             Ubah Produk
                         </h1>
                         <p className="text-xs font-normal text-black">
@@ -219,6 +223,45 @@ const Edit = ({ auth, categories, product }) => {
                                 </p>
                             </div>
 
+                            <div>
+                                <label
+                                    htmlFor="stock"
+                                    className="text-sm font-medium text-black mb-2 block"
+                                >
+                                    Stok
+                                </label>
+                                <input
+                                    type="number"
+                                    step="1"
+                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    id="stock"
+                                    name="stock"
+                                    autoComplete="off"
+                                    value={values.stock}
+                                        onChange={handleChange}
+                                        required
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="min_stock"
+                                    className="text-sm font-medium text-black mb-2 block"
+                                >
+                                    Minimum Stok
+                                </label>
+                                <input
+                                    type="number"
+                                    step="1"
+                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    id="min_stock"
+                                    name="min_stock"
+                                    autoComplete="off"
+                                    value={values.min_stock}
+                                        onChange={handleChange}
+                                        required
+                                />
+                            </div>
+
 
                             <div>
                                 <label
@@ -293,7 +336,7 @@ const Edit = ({ auth, categories, product }) => {
                         <div className="">
                             <button
                                 
-                                className="primary-button-sm"
+                                className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
                             >
                                 Simpan Perubahan
                             </button>

@@ -41,7 +41,7 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                             <PiX className="w-7 h-7 lg:text-white text-black/70" />{" "}
                         </button>
 
-                        <div className="grid md:grid-cols-3 gap-2 md:gap-10 py-36 lg:py-0">
+                        <div className="grid md:grid-cols-3 gap-2 md:gap-10 py-20 lg:py-0">
                             <div className="bg-white px-5 py-3">
                                 <h1 className="text-sm font-bold text-black mb-5">Informasi Pelanggan</h1>
                                 <div className="lg:mb-3 mb-2">

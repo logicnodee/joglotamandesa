@@ -23,10 +23,10 @@ body{
     @apply px-2 py-1 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700;
   }
   .primary-button-sm {
-    @apply px-3 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-md hover:bg-blue-700;
+    @apply px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-3xl hover:bg-blue-700;
   }
   .danger-button-sm {
-    @apply px-3 py-2.5 text-sm font-bold text-white bg-red-600 rounded-md hover:bg-red-700;
+    @apply px-5 py-2 text-xs font-bold text-white bg-red-600 rounded-3xl hover:bg-red-700;
   }
   .danger-button-xs {
     @apply px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded-md hover:bg-red-700;
@@ -66,6 +66,11 @@ body{
     transform: translateY(100%);
   }
 }
+
+.colored-toast.swal2-icon-success {
+  background-color: #b35642 !important;
+}
+
 
 .matrix-animation::before {
   content: '';

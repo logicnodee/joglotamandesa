@@ -244,7 +244,7 @@ const Index = ({ auth, categories }) => {
 
             <form
                 onSubmit={handleSubmit}
-                className="w-full px-2 pt-5 pb-32 overflow-x-hidden"
+                className="w-full px-5 pt-5 pb-32 overflow-x-hidden"
             >
                 <Products
                     isSidebarClosed={isSidebarClosed}
@@ -531,7 +531,7 @@ const Index = ({ auth, categories }) => {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="primary-button-sm w-full"
+                                className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl w-full"
                             >
                                 Buat Pesanan
                             </button>

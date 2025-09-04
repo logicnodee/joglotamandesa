@@ -23,21 +23,18 @@ const Index = ({ auth, users }) => {
         Swal.fire({
             title: "Hapus Data Terpilih?",
             text: "Tindakan ini tidak dapat dibatalkan!",
-            icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus",
             cancelButtonText: "Batal",
             reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
             customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
+                popup: "rounded-lg shadow-lg pt-5",
+                title: "text-sm font-semibold text-gray-800",
+                htmlContainer: "text-gray-600 text-xs",
                 confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
+                    "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
                 cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
+                    "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
             },
         }).then((result) => {
             if (result.isConfirmed) {
@@ -72,21 +69,18 @@ const Index = ({ auth, users }) => {
         Swal.fire({
             title: "Yakin ingin menghapus data ini?",
             text: "Tindakan ini tidak dapat dibatalkan!",
-            icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus",
             cancelButtonText: "Batal",
             reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
             customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
+                popup: "rounded-lg shadow-lg pt-5",
+                title: "text-sm font-semibold text-gray-800",
+                htmlContainer: "text-gray-600 text-xs",
                 confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
+                    "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
                 cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
+                    "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
             },
         }).then((result) => {
             if (result.isConfirmed) {
@@ -127,20 +121,14 @@ const Index = ({ auth, users }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Data Pengguna" />
 
-            <div className="w-full px-2 pt-5 pb-32">
-                <div className="md:flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-black">Data Pengguna</h1>
-                    <span className="md:text-sm text-xs font-normal text-black/70">
-                        Dashboard &gt;{" "}
-                        <span className="font-medium text-black">Pengguna</span>
-                    </span>
-                </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden bg-white">
+            <div className="w-full px-2 pb-32">
+                
+                <div className="w-full h-full rounded-xl mt-5 overflow-hidden bg-white shadow-xl shadow-xl">
                     <div className="flex items-center justify-between p-4">
-                        <h1 className="text-xl font-medium text-black">Data</h1>
+                        <h1 className="text-xl font-medium text-black">Data Pengguna</h1>
                         <Link
                             href={route("dashboard.users.add")}
-                            className="primary-button-sm"
+                            className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
                         >
                             Buat baru
                         </Link>
@@ -171,13 +159,13 @@ const Index = ({ auth, users }) => {
                             <div className="flex md:flex-row flex-col md:items-center gap-3">
                                 {selectedIds.length > 0 && (
                                     <button
-                                        className="danger-button-sm md:order-1 order-2"
+                                        className="text-xs font-medium text-red-500 border border-red-500 rounded-3xl px-5 py-2 md:order-1 order-2 hover:bg-red-500 hover:text-white transition"
                                         onClick={() => handleBulkDelete()}
                                     >
                                         Hapus Pilihan
                                     </button>
                                 )}
-                                <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                <form className="flex items-center gap-2">
                                     <label htmlFor="search">
                                         <BiSearch width={8} height={8} />
                                     </label>
@@ -249,16 +237,8 @@ const Index = ({ auth, users }) => {
                                             {user.username}
                                         </td>
                                         <td className=" capitalize py-3 text-start px-3 text-sm font-normal">
-                                            <span
-                                                className={clsx(
-                                                    "px-2 rounded-md",
-                                                    user.role == "admin"
-                                                        ? "bg-blue-200 text-blue-700"
-                                                        : "bg-red-200 text-red-700"
-                                                )}
-                                            >
+                                            
                                                 {user.role}
-                                            </span>
                                         </td>
                                         <td className=" capitalize py-3 text-start px-3 text-sm font-normal text-black">
                                             {user.department}
@@ -266,12 +246,12 @@ const Index = ({ auth, users }) => {
                                         <td className=" py-3 text-start px-3 text-sm font-normal text-black flex items-center gap-2">
                                             <Link
                                                 href={route("dashboard.users.edit" , user.id)}
-                                                className="primary-button-xs"
+                                                className="primary-button-sm"
                                             >
                                                 Edit
                                             </Link>
                                             <button
-                                            className="danger-button-xs"
+                                            className="danger-button-sm"
                                                 onClick={() =>
                                                     handleSingleDelete(user.id)
                                                 }

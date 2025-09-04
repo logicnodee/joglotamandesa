@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\PaymentSuccess;
+use App\Helpers\OneSignalService;
 use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Payment;
@@ -184,23 +185,33 @@ class OrderController extends Controller
                 'message' => 'Transaksi baru atas nama ' . $transaction->nama_pelanggan,
             ]);
 
-            $beams = new PushNotifications([
-                'instanceId' => config('services.beams.instance_id'),
-                'secretKey' => config('services.beams.secret_key'),
-            ]);
+            // OneSignalService::send(
+            //     "Transaksi Baru 🚀",
+            //     "Pesanan dari {$transaction->nama_pelanggan}",
+            //     url('/dashboard/transactions')
+            // );
 
-            $beams->publishToInterests(
-                ['role.admin', 'role.staff'],
-                [
-                    'web' => [
-                        'notification' => [
-                            'title' => 'Transaksi Baru',
-                            'body' => "Pesanan baru dari {$transaction->nama_pelanggan}",
-                            'deep_link' => url('/admin/transactions'),
-                        ],
-                    ],
-                ]
-            );
+            // $beams = new PushNotifications([
+            //     'instanceId' => config('services.beams.instance_id'),
+            //     'secretKey' => config('services.beams.secret_key'),
+            // ]);
+
+            // $beams->publishToInterests(
+            //     ['role.admin', 'role.staff'],
+            //     [
+            //         'web' => [
+            //             'time_to_live' => 3600, // optional
+            //             'notification' => [
+            //                 'title' => 'Transaksi Baru',
+            //                 'body'  => "Pesanan baru dari {$transaction->nama_pelanggan}",
+            //                 'icon'  => asset('icons/icon-192x192.png'), // pastikan file ada
+            //                 'deep_link' => url('/admin/transactions'),
+            //             ],
+            //             // 'data' => ['transaction_id' => $transaction->id], // jika perlu custom data
+            //         ],
+            //     ]
+            // );
+
 
             broadcast(new PaymentSuccess($notification->id, $transaction->nama_pelanggan));
             return response()->noContent();

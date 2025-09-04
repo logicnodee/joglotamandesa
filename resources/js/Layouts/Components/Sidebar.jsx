@@ -20,7 +20,7 @@ import { useState } from "react";
 
 const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
     const [openDropdowns, setOpenDropdowns] = useState({
-        manajemen: false,
+        manajemen: true,
         // manajemenStock: false,
         // tambahkan sesuai kebutuhan
     });
@@ -37,7 +37,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
         <nav
             id="navbar"
             className={clsx(
-                "fixed top-5 bg-white left-5 bottom-5 py-5 rounded-xl shadow transition-all duration-700 md:flex flex-col justify-between hidden z-[49]",
+                "fixed top-0 bg-white left-0 bottom-0 py-5 shadow transition-all duration-700 md:flex flex-col justify-between hidden z-[49]",
                 isSidebarClosed
                     ? "min-w-[60px] "
                     : "md:min-w-[200px] lg:min-w-[250px]"
@@ -201,7 +201,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                     )}
 
                     {/* link to transaction */}
-                    <li>
+                    {/* <li>
                         <Link
                             href={route("dashboard.transactions.add")}
                             className={clsx(
@@ -220,7 +220,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                                 </span>
                             )}
                         </Link>
-                    </li>
+                    </li> */}
                     <li>
                         <Link
                             href={route("dashboard.transactions")}
@@ -326,7 +326,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                 <button
                     id="closeSidebar"
                     onClick={toggleSidebar}
-                    className=" bg-white p-1 rounded-xl shadow"
+                    className=" bg-black text-white p-1 rounded-full shadow-xl"
                 >
                     {isSidebarClosed ? (
                         <BiChevronRight className="w-5 h-5" />

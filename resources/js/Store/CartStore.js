@@ -1,7 +1,26 @@
 // stores/CartStore.js
 import { create } from "zustand";
 import Swal from "sweetalert2";
-
+const Toast = Swal.mixin({
+    toast: true,
+    position: "top-end", // kanan atas
+    iconColor: 'blue',
+    showConfirmButton: false,
+    showCloseButton: true,
+    timer: 3000,
+    timerProgressBar: true,
+    customClass: {
+        popup: "rounded-lg shadow-md bg-white px-3 py-10 flex items-center",
+        title: "text-sm font-medium text-blue-700 ml-2",
+        htmlContainer: "!text-xs font-normal text-gray-700",
+        closeButton: "text-gray-400 hover:text-gray-600",
+        timerProgressBar: "bg-blue-700 text-blue-700 border-blue-700"
+    },
+    didOpen: (toast) => {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+    },
+});
 export const useCartStore = create((set, get) => ({
     cartItems: [],
     isOpenCustomerDetails: false,
@@ -49,14 +68,10 @@ export const useCartStore = create((set, get) => ({
 
         set({ cartItems: updatedCart });
 
-        Swal.fire({
+        Toast.fire({
             icon: "success",
-            title: "Success",
-            text: "Item Ditambahkan",
-            toast: true,
-            position: "top-right",
-            timer: 3000,
-            showConfirmButton: false,
+            title: "Berhasil",
+            text: "Item berhasil ditambahkan"
         });
     },
 

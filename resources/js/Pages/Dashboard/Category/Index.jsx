@@ -20,25 +20,22 @@ const Index = ({ auth, categories }) => {
     const isSelected = (id) => selectedIds.includes(id);
 
     const handleBulkDelete = () => {
-        Swal.fire({
-            title: "Hapus Data Terpilih?",
-            text: "Tindakan ini akan menghapus secara permanen kategori produk dan semua produk yang terkait kategori ini!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Ya, Hapus",
-            cancelButtonText: "Batal",
-            reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
-            customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
-                confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
-                cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
-            },
+         Swal.fire({
+                    title: "Hapus Data Terpilih?",
+                    text: "Tindakan ini tidak dapat dibatalkan!",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Hapus",
+                    cancelButtonText: "Batal",
+                    reverseButtons: true,
+                    customClass: {
+                        popup: "rounded-lg shadow-lg pt-5",
+                        title: "text-sm font-semibold text-gray-800",
+                        htmlContainer: "text-gray-600 text-xs",
+                        confirmButton:
+                            "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
+                        cancelButton:
+                            "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
+                    },
         }).then((result) => {
             if (result.isConfirmed) {
                 router.post(
@@ -70,24 +67,21 @@ const Index = ({ auth, categories }) => {
     // fungsi single delete
     const handleSingleDelete = (id) => {
         Swal.fire({
-            title: "Yakin ingin menghapus data ini?",
-            text: "Tindakan ini akan menghapus secara permanen kategori produk dan semua produk yang terkait kategori ini!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Ya, Hapus",
-            cancelButtonText: "Batal",
-            reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
-            customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
-                confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
-                cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
-            },
+                    title: "Yakin ingin menghapus data ini?",
+                    text: "Tindakan ini tidak dapat dibatalkan!",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Hapus",
+                    cancelButtonText: "Batal",
+                    reverseButtons: true,
+                    customClass: {
+                        popup: "rounded-lg shadow-lg pt-5",
+                        title: "text-sm font-semibold text-gray-800",
+                        htmlContainer: "text-gray-600 text-xs",
+                        confirmButton:
+                            "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
+                        cancelButton:
+                            "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
+                    },
         }).then((result) => {
             if (result.isConfirmed) {
                 router.delete(route("dashboard.categories.destroy", id), {
@@ -127,20 +121,14 @@ const Index = ({ auth, categories }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Kategori Produk" />
 
-            <div className="w-full h-auto bg-white px-2 pt-5 pb-20">
-                <div className="md:flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-black">Kategori Produk</h1>
-                    <span className="md:text-sm text-xs font-normal text-black/70">
-                        Dashboard &gt;{" "}
-                        <span className="font-medium text-black">Categories</span>
-                    </span>
-                </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden">
+            <div className="w-full h-auto bg-white px-2 pt-5 mt-5 rounded-xl shadow-xl pb-20">
+                
+                <div className="w-full h-full overflow-hidden">
                     <div className="flex items-center justify-between p-4">
-                        <h1 className="text-xl font-medium text-black">Data</h1>
+                        <h1 className="text-xl font-medium text-black">Kategori Produk</h1>
                         <Link
                             href={route("dashboard.categories.add")}
-                            className="primary-button-sm"
+                            className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
                         >
                             Buat baru
                         </Link>
@@ -171,13 +159,13 @@ const Index = ({ auth, categories }) => {
                             <div className="flex md:flex-row flex-col md:items-center gap-3">
                                 {selectedIds.length > 0 && (
                                     <button
-                                        className="danger-button-sm md:order-1 order-2"
+                                        className="text-xs font-medium text-red-500 border border-red-500 rounded-3xl px-5 py-2 md:order-1 order-2 hover:bg-red-500 hover:text-white transition"
                                         onClick={() => handleBulkDelete()}
                                     >
                                         Hapus Pilihan
                                     </button>
                                 )}
-                                <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                <form className="flex items-center gap-2">
                                     <label htmlFor="search">
                                         <BiSearch width={8} height={8} />
                                     </label>
@@ -239,12 +227,12 @@ const Index = ({ auth, categories }) => {
                                         <td className=" py-3 text-start px-3 text-sm font-normal text-black flex items-center gap-2">
                                             <Link
                                                 href={route("dashboard.categories.edit" , category.id)}
-                                                className="primary-button-xs"
+                                                className="primary-button-sm"
                                             >
                                                 Edit
                                             </Link>
                                             <button
-                                            className="danger-button-xs"
+                                            className="danger-button-sm"
                                                 onClick={() =>
                                                     handleSingleDelete(category.id)
                                                 }

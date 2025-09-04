@@ -23,11 +23,17 @@ Route::get('/denied', function () {
 
 
 Route::middleware('guest')->group(function () {
-    Route::get('/', function () {
+    Route::get('/login', function () {
         return Inertia::render('Auth/Login', [
             'canLogin' => Route::has('login')
         ]);
+    })->name('login');
+
+
+    Route::get('/', function () {
+        return Inertia::render('Landing/Index');
     })->name('index');
+
 
 
 
@@ -39,8 +45,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/orders/{transaction}/cancel', [OrderController::class, 'cancelOrder']);
 
     Route::get('/order-history/{transaction}', [OrderController::class, 'history'])->name('order.history');
-
-
 });
 
 
@@ -81,12 +85,21 @@ Route::middleware('auth', 'web')->group(function () {
     Route::post('/dashboard/products/update/{product}', [ProductController::class, 'update'])->name('dashboard.products.update');
     Route::post('/dashboard/products/bulk-delete', [ProductController::class, 'bulkDelete'])->name('dashboard.products.bulkDelete');
     Route::delete('/dashboard/products/{product}', [ProductController::class, 'destroy'])->name('dashboard.products.destroy');
+    // Route::get('/api/products/data', [ProductController::class, 'fetchProducts']);
+
+    Route::prefix('api/products')->name('api.products.')->group(function () {
+        Route::get('/data', [ProductController::class, 'fetchProducts'])->name('data');
+        Route::patch('/{id}', [ProductController::class, 'updateStock'])->name('update');
+        Route::post('/bulk-update-stock', [ProductController::class, 'bulkUpdateStock'])->name('bulkUpdateStock');
+        Route::post('/bulk-toggle-availability', [ProductController::class, 'bulkToggleAvailability'])->name('bulkToggleAvailability');
+    });
+
 
 
 
     Route::get('/dashboard/transactions', [TransactionController::class, 'index'])->name('dashboard.transactions');
-    Route::get('/dashboard/transactions/create', [TransactionController::class, 'add'])->name('dashboard.transactions.add');
-    Route::post('/dashboard/transactions/store', [TransactionController::class, 'store'])->name('dashboard.transactions.store');
+    // Route::get('/dashboard/transactions/create', [TransactionController::class, 'add'])->name('dashboard.transactions.add');
+    // Route::post('/dashboard/transactions/store', [TransactionController::class, 'store'])->name('dashboard.transactions.store');
     Route::post('/dashboard/transactions/{payment}/update', [TransactionController::class, 'update'])->name('dashboard.transactions.update');
 
 

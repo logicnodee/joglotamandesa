@@ -222,7 +222,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
                 </div>
 
                 <div className="md:grid md:grid-cols-2 md:space-y-0 space-y-4 lg:grid-cols-3 gap-4 my-3">
-                    <div className="lg:col-span-2 rounded-md shadow p-4">
+                    <div className="lg:col-span-2 rounded-md shadow p-4 bg-white">
                         <div className="flex flex-wrap gap-3 items-center mb-3">
                             <select
                                 value={filter}
@@ -259,7 +259,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
                                 className="border px-2 py-1 rounded text-sm"
                             />
                         </div>
-                        <div className="bg-white p-4 shadow rounded-md">
+                        <div className="bg-white p-4">
                             <h2 className="text-md font-semibold mb-2">
                                 Grafik Pendapatan
                             </h2>
@@ -267,7 +267,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-md shadow">
+                    <div className="p-4 rounded-md shadow bg-white">
                         <h2 className="text-md font-semibold text-center mb-3">
                             Distribusi Kategori Produk
                         </h2>
@@ -277,7 +277,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
 
                 {/* Grafik */}
                 <div className="md:grid md:space-y-0 space-y-6 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="bg-white p-4 shadow rounded-md h-max">
+                    <div className="bg-white p-4 h-max">
                         <h2 className="font-semibold text-md mb-2">
                             Produk Terlaris
                         </h2>
@@ -332,7 +332,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
                         )}
                     </div>
 
-                    <div className="bg-white p-4 shadow rounded-md lg:col-span-2">
+                    <div className="bg-white p-4 lg:col-span-2">
                         <h2 className="text-md font-semibold mb-2">
                             Produk Terlaris
                         </h2>

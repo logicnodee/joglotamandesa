@@ -38,14 +38,14 @@ const Products = ({
                         </span>
                     </h1>
 
-                    <form className="pl-3 pr-2 md:order-2 order-1 shadow bg-white flex items-center rounded-md gap-2">
+                    <form className="flex items-center gap-2">
                         <label htmlFor="search">
-                            <BiSearch width={8} height={8} />
+                            <BiSearch />
                         </label>
                         <input
                             type="text"
                             id="search"
-                            className="py-1.5 bg-transparent text-sm w-full font-normal text-black outline-none"
+                            className="py-1.5 bg-transparent border-b text-sm w-full font-normal text-black outline-none"
                             placeholder="Cari produk.."
                             autoComplete="off"
                             value={searchTerm}
@@ -59,10 +59,10 @@ const Products = ({
                     <button
                         type="button"
                         className={clsx(
-                            "text-xs px-3 py-1 rounded-md text-nowrap shrink-0",
+                            "text-sm px-3 py-2.5 rounded-md text-nowrap shrink-0",
                             selectedCategory === null
-                                ? "bg-blue-600 text-white"
-                                : "bg-white text-black"
+                                ? "bg-black text-white"
+                                : "bg-white text-black border"
                         )}
                         onClick={() => setSelectedCategory(null)}
                     >
@@ -75,10 +75,10 @@ const Products = ({
                             type="button"
                             key={i}
                             className={clsx(
-                                "text-xs px-3 py-1 rounded-md text-nowrap",
+                                "text-sm px-3 py-2.5 rounded-md text-nowrap shrink-0",
                                 selectedCategory === category.category_name
-                                    ? "bg-blue-600 text-white"
-                                    : "bg-white text-black"
+                                    ? "bg-black text-white"
+                                    : "bg-white text-black border"
                             )}
                             onClick={() =>
                                 setSelectedCategory(
@@ -97,8 +97,8 @@ const Products = ({
                     className={clsx(
                         "mt-5 grid  gap-2",
                         isSidebarClosed
-                            ? "md:grid-cols-2 lg:grid-cols-3"
-                            : "md:grid-cols-1 lg:grid-cols-3"
+                            ? "md:grid-cols-3 lg:grid-cols-4"
+                            : "md:grid-cols-3 lg:grid-cols-4"
                     )}
                 >
                     {filteredProducts.map((product, i) => (

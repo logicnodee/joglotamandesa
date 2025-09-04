@@ -68,7 +68,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
     return (
         <div
             className={clsx(
-                "w-full flex items-center justify-between relative"
+                "w-full flex items-center justify-between sticky top-0 py-5 px-5 md:px-10 bg-white border-b"
             )}
         >
             <div className="pl-3">
@@ -252,7 +252,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                         )}
 
                         {/* link to transaction */}
-                        <li className="md:hidden">
+                        {/* <li className="md:hidden">
                             <Link
                                 href={route("dashboard.transactions.add")}
                                 className={clsx(
@@ -268,7 +268,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                     Transaksi Baru
                                 </span>
                             </Link>
-                        </li>
+                        </li> */}
                         <li className="md:hidden">
                             <Link
                                 href={route("dashboard.transactions")}
@@ -355,7 +355,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                     >
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-lg font-bold">Notifikasi</h2>
-                            <button className="primary-button-sm" onClick={() => setShowOffCanvas(false)}>
+                            <button className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl" onClick={() => setShowOffCanvas(false)}>
                                 Tutup
                             </button>
                         </div>

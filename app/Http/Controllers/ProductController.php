@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
@@ -17,28 +18,127 @@ class ProductController extends Controller
 {
     public function index()
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
+
+        return Inertia::render('Dashboard/Product/Index');
+    }
+
+    // public function fetchProducts(Request $request)
+    // {
+    //     $query = Product::query()->with('category')->orderBy('name', 'asc');
+
+    //     if ($request->search) {
+    //         $search = $request->search;
+    //         $query->where(function ($q) use ($search) {
+    //             $q->where('name', 'like', "%$search%");
+    //         });
+    //     }
+        
+
+    //     $perPage = $request->get('per_page', 10);
+    //     return $query->orderBy('name', 'asc')->paginate($perPage);
+    // }
+
+
+    public function fetchProducts(Request $request)
+    {
+        $query = Product::with('category')->orderBy('name', 'asc');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where('name', 'like', "%{$search}%");
         }
 
-        $products = Product::with('category')->get(); // mengambil relasi kategori
+        $perPage = $request->get('per_page', 10);
+        $products = $query->paginate($perPage);
 
-        return Inertia::render('Dashboard/Product/Index', [
-            'products' => $products,
+        return response()->json($products);
+    }
+
+    /**
+     * Update single product (stok, stok minimum, atau ketersediaan)
+     */
+    public function updateStock(Request $request, $id)
+    {
+        $request->validate([
+            'stock' => 'nullable|integer|min:0',
+            'min_stock' => 'nullable|integer|min:0',
+            'is_stock_available' => 'nullable|boolean',
+        ]);
+
+        $product = Product::findOrFail($id);
+
+        if ($request->has('stock')) {
+            $product->stock = $request->stock;
+        }
+        if ($request->has('min_stock')) {
+            $product->min_stock = $request->min_stock;
+        }
+        if ($request->has('is_stock_available')) {
+            $product->is_stock_available = $request->is_stock_available == 1 ? 1 : 0;
+        }
+
+        $product->save();
+
+        return response()->json([
+            'message' => 'Produk berhasil diperbarui',
+            'product' => $product,
         ]);
     }
 
+    /**
+     * Bulk update stok dan stok minimum
+     */
+    public function bulkUpdateStock(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:products,id',
+            'stock' => 'nullable|integer|min:0',
+            'min_stock' => 'nullable|integer|min:0',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            $updates = [];
+            if ($request->filled('stock')) {
+                $updates['stock'] = $request->stock;
+            }
+            if ($request->filled('min_stock')) {
+                $updates['min_stock'] = $request->min_stock;
+            }
+
+            Product::whereIn('id', $request->ids)->update($updates);
+        });
+
+        return response()->json(['message' => 'Bulk update stok berhasil']);
+    }
+
+    /**
+     * Bulk aktifkan/nonaktifkan produk
+     */
+    public function bulkToggleAvailability(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:products,id',
+            'is_stock_available' => 'required|boolean',
+        ]);
+
+        Product::whereIn('id', $request->ids)->update([
+            'is_stock_available' => $request->is_stock_available == 1 ? 1 : 0,
+        ]);
+
+        return response()->json(['message' => 'Ketersediaan produk berhasil diperbarui']);
+    }
+
+
+
+
     public function add()
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
+        
 
         return Inertia::render('Dashboard/Product/Add', [
             'categories' => Category::all(),
-            'products' => Product::all()
         ]);
     }
 
@@ -46,15 +146,17 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:products',
-            'image' => 'required|image|mimetypes:image/jpeg,image/png,image/jpg,image/webp|max:10000',
+            'image' => 'nullable|mimetypes:image/jpeg,image/avif,image/png,image/heic,image/jpg,image/webp|max:10000',
             'price' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'is_stock_available' => 'required|boolean',
+            'stock' => 'required|numeric|min:0',
+            'min_stock' => 'required|numeric|min:0',
             'is_serving_temperature_on' => 'required|boolean',
             'category_id' => 'required|uuid|exists:categories,id',
         ]);
 
-        $is_stock_available = $request->is_stock_available ? 1 : 0;
+        $is_stock_available = $request->is_stock_available == 1 ? 1 : 0;
         $is_serving_temperature_on = $request->is_serving_temperature_on == 1 ? 1 : 0;
 
         // Proses gambar ke format .webp
@@ -81,6 +183,8 @@ class ProductController extends Controller
             'total_price' => $total_price,
             'discount' => $validated['discount'] ?? 0,
             'is_stock_available' => $is_stock_available,
+            'stock' => $validated['stock'],
+            'min_stock' => $validated['min_stock'],
             'is_serving_temperature_on' => $is_serving_temperature_on,
             'category_id' => $validated['category_id'],
         ]);
@@ -90,11 +194,6 @@ class ProductController extends Controller
 
     public function edit(Request $request, Product $product)
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
         return Inertia::render('Dashboard/Product/Edit', [
             'product' => $product,
             'categories' => Category::all()
@@ -107,10 +206,12 @@ class ProductController extends Controller
         $request->validate([
             'product_id' => 'required',
             'name' => 'required|string|max:255|unique:products,name,' . $id,
-            'image' => 'nullable|file|mimetypes:image/jpeg,image/png,image/jpg,image/heic,image/webp|max:10000',
+            'image' => 'nullable|mimetypes:image/jpeg,image/avif,image/png,image/heic,image/jpg,image/webp|max:10000',
             'price' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'is_serving_temperature_on' => 'nullable|boolean',
+            'stock' => 'required|numeric|min:0',
+            'min_stock' => 'required|numeric|min:0',
             'is_stock_available' => 'nullable|boolean',
             'category_id' => 'required|uuid|exists:categories,id',
         ]);
@@ -145,8 +246,10 @@ class ProductController extends Controller
             ? $product->price - ($product->price * ($product->discount / 100))
             : $product->price;
 
-        $product->is_stock_available = $request->is_stock_available ? 1 : 0;
-        $product->is_serving_temperature_on = $request->is_serving_temperature_on ? 1 : 0;
+        $product->is_stock_available = $request->is_stock_available == 1 ? 1 : 0;
+        $product->stock = $request->stock;
+        $product->min_stock = $request->min_stock;
+        $product->is_serving_temperature_on = $request->is_serving_temperature_on == 1 ? 1 : 0;
         $product->category_id = $request->category_id;
 
         $product->save();

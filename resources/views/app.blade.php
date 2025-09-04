@@ -8,9 +8,9 @@
 
         <meta property="og:title" content="Point of Sales - Nexiro " />
 <meta property="og:description" content="Digital Solution For Point Of Sales" />
-<meta property="og:url" content="https://coffee.nexiro.tech" />
+<meta property="og:url" content="https://coffee.nexvitation.com" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://coffee.nexiro.tech/image.JPG" />
+<meta property="og:image" content="https://coffee.nexvitation.com/image.JPG" />
 <meta property="og:image:type" content="image/JPG" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -34,23 +34,59 @@
         @inertia
 
         <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-W54RCRX52yya0oBf"></script>
-@auth
-    @if (in_array(auth()->user()->role, ['admin', 'staff']))
-        <script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>
-        <script>
+{{-- @auth
+@if (in_array(auth()->user()->role, ['admin', 'staff']))
+    <script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>
+    <script>
+      (function () {
+        if (!('serviceWorker' in navigator)) {
+          console.warn('Service Worker tidak didukung browser ini');
+          return;
+        }
+
+        const role = @json(auth()->user()->role);
+
+        // 1) Registrasi SW (harus di root scope '/')
+        navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+          .then(function (registration) {
+            // 2) Pass registrasi SW ke Beams
             const beamsClient = new PusherPushNotifications.Client({
-                instanceId: '{{ config('services.beams.instance_id') }}',
+              instanceId: '{{ config('services.beams.instance_id') }}',
+              serviceWorkerRegistration: registration,
             });
 
-            beamsClient.start()
-                .then(() => {
-                    const role = '{{ auth()->user()->role }}';
-                    return beamsClient.addDeviceInterest('role.' + role);
-                })
-                .catch([]);
-        </script>
-    @endif
-@endauth
+            // 3) Start + subscribe interest sesuai role
+            return beamsClient.start()
+              .then(() => beamsClient.addDeviceInterest('role.' + role))
+              .then(async () => {
+                // Diagnostik: cek status registrasi (berguna di mobile)
+                const state = await beamsClient.getRegistrationState?.();
+                console.log('Beams siap. State:', state);
+              });
+          })
+          .catch(function (err) {
+            console.error('Gagal inisialisasi Beams:', err);
+          });
+      })();
+    </script>
+
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "93e65bc0-e73f-496b-b48d-5282807fd9ee",
+      safari_web_id: "web.onesignal.auto.0f5ba526-5606-4a7b-90fa-69fc66b30a70",
+      notifyButton: {
+        enable: true,
+      },
+    });
+  });
+</script>
+@endif
+@endauth --}}
+
 
 
     </body>

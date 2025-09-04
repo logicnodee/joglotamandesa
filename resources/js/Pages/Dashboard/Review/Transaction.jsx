@@ -139,7 +139,7 @@ const Transaction = ({ auth, payments }) => {
                         {formatRupiah(totalRevenue)}
                     </span>
                 </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden bg-white">
+                <div className="w-full h-full rounded-xl mt-5 overflow-hidden bg-white shadow-xl">
                     <div className="lg:flex items-center justify-between p-4">
                         <div className="flex  items-center lg:mb-0 mb-2 gap-2">
                             
@@ -220,7 +220,7 @@ const Transaction = ({ auth, payments }) => {
                             </div>
                             <div className="flex md:flex-row flex-col md:items-center md:justify-between gap-4">
                                 <div className="flex md:flex-row flex-col md:items-center gap-3">
-                                    <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                    <form className="flex items-center gap-2">
                                         <label htmlFor="search">
                                             <BiSearch width={8} height={8} />
                                         </label>
@@ -327,7 +327,7 @@ const Transaction = ({ auth, payments }) => {
                                                                 payment
                                                             )
                                                         }
-                                                        className="primary-button-sm flex shrink-0 items-center gap-1"
+                                                        className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl flex shrink-0 items-center gap-1"
                                                     >
                                                         <PiPencilDuotone
                                                             width={8}

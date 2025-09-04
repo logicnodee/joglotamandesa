@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\OneSignalService;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Payment;
@@ -17,11 +18,7 @@ class TransactionController extends Controller
 {
     public function index()
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
+    
         Carbon::setLocale('id');
         $today = Carbon::now()->toDateString();
 
@@ -29,7 +26,7 @@ class TransactionController extends Controller
 
         $payments = Payment::with('transaction.items')
             ->whereDate('created_at', $today)
-            ->orderBy('updated_at', 'desc')
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return Inertia::render('Dashboard/Transaction/Index', [
@@ -187,6 +184,12 @@ class TransactionController extends Controller
             'jenis_pesanan' => $request->jenis_pesanan,
             'subtotal' => $subtotal,
         ]);
+
+        OneSignalService::send(
+        "Transaksi Baru 🚀",
+        "Pesanan dari {$transaction->nama_pelanggan}",
+        url('/dashboard/transactions')
+    );
 
         foreach ($items as $item) {
             Item::create([

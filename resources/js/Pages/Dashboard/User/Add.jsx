@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import BackButton from "@/Layouts/Components/BackButton";
 import { Head, useForm } from "@inertiajs/react";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
@@ -8,7 +9,6 @@ const Index = ({ auth }) => {
     const [showPassword, setShowPassword] = useState(false);
     const [passwordError, setPasswordError] = useState("");
 
-    
     const { data, setData, post, processing, reset } = useForm({
         name: "",
         username: "",
@@ -53,10 +53,12 @@ const Index = ({ auth }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Create new user" />
 
-            <div className="w-full h-auto bg-white px-2 pt-5 pb-20">
-                <div className="p-4 shadow rounded-md">
+            <div className="w-full h-auto bg-white px-2 pt-5 pb-20 mt-5 rounded-3xl shadow-xl">
+                <div className="p-4">
                     <div className="mb-5">
-                        <h1 className="text-xl font-bold text-black">
+                        <BackButton link={"dashboard.users"} />
+
+                        <h1 className="text-xl font-bold text-black mt-2">
                             Tambah User
                         </h1>
                         <p className="text-xs font-normal text-black">
@@ -201,7 +203,7 @@ const Index = ({ auth }) => {
                         <div className="">
                             <button
                                 disabled={processing}
-                                className="primary-button-sm"
+                                className="text-xs font-bold text-white bg-blue-700 px-5 py-2 rounded-3xl"
                             >
                                 Submit
                             </button>

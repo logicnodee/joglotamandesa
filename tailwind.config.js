@@ -12,6 +12,9 @@ export default {
 
     theme: {
     	extend: {
+        colors: {
+    redbrown: "rgb(179, 86, 66)",
+  },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
       },

@@ -1,11 +1,10 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { BiPrinter, BiSearch } from "react-icons/bi";
 import { PiHandWithdraw, PiPencilDuotone, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
-import Swal from "sweetalert2";
 const Index = ({ auth, payments, today_date }) => {
     const [search, setSearch] = useState("");
     const [perPage, setPerPage] = useState(10);
@@ -22,7 +21,10 @@ const Index = ({ auth, payments, today_date }) => {
     // fitur pencarian client side
     const filteredPayments = useMemo(() => {
         return payments.filter((payment) =>
-            [payment.transaction.nama_pelanggan, payment.transaction.kode_transaksi]
+            [
+                payment.transaction.nama_pelanggan,
+                payment.transaction.kode_transaksi,
+            ]
                 .join(" ")
                 .toLowerCase()
                 .includes(search.toLowerCase())
@@ -66,30 +68,29 @@ const Index = ({ auth, payments, today_date }) => {
     };
 
     const printPayment = (payment) => {
-        const itemsHtml = payment.transaction.items
-            .map(
-                (item) => `
+    const itemsHtml = payment.transaction.items
+        .map(
+            (item) => `
         <div style="display: flex; justify-content: space-between; font-size: 10px;">
           <div>
             <div>${item.name} ${item.note && ` - ${item.note}`}</div>
             <div style="font-size: 9px; color: #555;">
               ${item.quantity} x ${formatRupiah(item.price)} ${
-                    item.discount ? `- ${item.discount}%` : ""
-                }
+                item.discount ? `- ${item.discount}%` : ""
+            }
             </div>
           </div>
           <div>${formatRupiah(item.total_price)}</div>
         </div>
       `
-            )
-            .join("");
+        )
+        .join("");
 
-        const notaHtml = `
+    const notaHtml = `
     <html>
       <head>
         <style>
-          @page { size: 58mm auto; margin: 0; }
-          body { font-family: monospace; margin: 0; padding: 8px; font-size: 10px; }
+          body { font-family: monospace; margin: 0; padding: 8px; font-size: 10px; width: 220px; }
           .text-center { text-align: center; }
           .bold { font-weight: bold; }
           .divider { border-top: 1px dashed #000; margin: 4px 0; }
@@ -97,16 +98,15 @@ const Index = ({ auth, payments, today_date }) => {
       </head>
       <body>
         <div class="text-center bold">Coffee</div>
-        <div class="text-center">${new Date(
-            payment.updated_at
-        ).toLocaleString()}</div>
+        <div class="text-center">${new Date(payment.updated_at).toLocaleString()}</div>
         <div class="divider"></div>
         <div>
           <div style="text-transform: uppercase;">Kode: ${payment.transaction.kode_transaksi}</div>
-          
           <div style="text-transform: capitalize;">Pelanggan: ${payment.transaction.nama_pelanggan}</div>
           <div style="text-transform: capitalize;">Metode: ${payment.payment_method}</div>
-          <div>Jenis: ${payment.transaction.jenis_pesanan == 'dinein' ? 'Dine in' : 'Take away'}</div>
+          <div>Jenis: ${
+              payment.transaction.jenis_pesanan == "dinein" ? "Dine in" : "Take away"
+          }</div>
         </div>
         <div class="divider"></div>
         ${itemsHtml}
@@ -120,13 +120,20 @@ const Index = ({ auth, payments, today_date }) => {
     </html>
   `;
 
-        const printWindow = window.open("", "_blank");
-        printWindow.document.write(notaHtml);
-        printWindow.document.close();
+    const printWindow = window.open("", "_blank");
+    printWindow.document.open();
+    printWindow.document.write(notaHtml);
+    printWindow.document.close();
+
+    printWindow.onload = () => {
         printWindow.focus();
         printWindow.print();
-        printWindow.close();
+        // ❌ jangan langsung close di Android
+        // printWindow.close();
     };
+};
+
+
 
     return (
         <AuthenticatedLayout user={auth.user}>
@@ -136,26 +143,28 @@ const Index = ({ auth, payments, today_date }) => {
                 <div className="md:flex items-center justify-between">
                     <h1 className="text-xl font-bold text-black">
                         Transaksi Pembelian
-                        <span className="block text-xs font-normal text-black">{today_date}</span>
+                        <span className="block text-xs font-normal text-black">
+                            {today_date}
+                        </span>
                     </h1>
-                    <span className="md:text-sm text-xs font-normal text-black/70">
+                    {/* <span className="md:text-sm text-xs font-normal text-black/70">
                         Dashboard &gt;{" "}
                         <span className="font-medium text-black">
                             Transactions
                         </span>
-                    </span>
+                    </span> */}
                 </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden bg-white">
-                    <div className="flex items-center justify-between p-4">
+                <div className="w-full h-full rounded-xl mt-5 overflow-hidden bg-white shadow-xl">
+                    {/* <div className="flex items-center justify-between p-4">
                         <h1 className="text-xl font-medium text-black">Data</h1>
                         <Link
                             href={route("dashboard.transactions.add")}
-                            className="primary-button-sm"
+                            className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
                         >
                             Buat baru
                         </Link>
-                    </div>
-                    <div className="w-full h-full border-y">
+                    </div> */}
+                    <div className="w-full h-full">
                         {/* Heading */}
                         <div className="flex md:flex-row flex-col md:items-center md:justify-between p-5 ">
                             <div className="flex items-center gap-3 md:mb-0 mb-2">
@@ -179,7 +188,7 @@ const Index = ({ auth, payments, today_date }) => {
                                 </span>
                             </div>
                             <div className="flex md:flex-row flex-col md:items-center gap-3">
-                                <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                <form className="flex items-center gap-2">
                                     <label htmlFor="search">
                                         <BiSearch width={8} height={8} />
                                     </label>
@@ -208,18 +217,18 @@ const Index = ({ auth, payments, today_date }) => {
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Customer
                                     </th>
-                                    {/* <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Nomor Meja
-                                    </th> */}
+                                    </th>
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Jenis Order
                                     </th>
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Subtotal
+                                        Total
                                     </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                    {/* <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Metode Pembayaran
-                                    </th>
+                                    </th> */}
                                     <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Status
                                     </th>
@@ -228,117 +237,110 @@ const Index = ({ auth, payments, today_date }) => {
                                         Action
                                     </th>
                                 </tr>
-                                {paginatedPayments?.map(
-                                    (payment, i) => (
-                                        <tr key={i} className="">
-                                            <td className=" capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {(currentPage - 1) * perPage +
-                                                    i +
-                                                    1}
-                                            </td>
+                                {paginatedPayments?.map((payment, i) => (
+                                    <tr key={i} className="">
+                                        <td className=" capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                            {(currentPage - 1) * perPage +
+                                                i +
+                                                1}
+                                        </td>
 
-                                            <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {payment.transaction.nama_pelanggan}
+                                        <td className=" text-nowrap capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                            {payment.transaction.nama_pelanggan}
+                                        </td>
+                                        <td className=" text-nowrap capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                                {payment.transaction.nomor_meja ? payment.transaction.nomor_meja : '-'}
                                             </td>
-                                            {/* <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.nomor_meja}
-                                            </td> */}
-                                            <td className="py-3 text-start border-b px-3 text-sm font-normal text-black">
-                                                {payment.transaction.jenis_pesanan ==
-                                                "takeaway" ? (
-                                                    <span>Take away</span>
-                                                ) : (
-                                                    <span>Dine in</span>
+                                        <td className="py-3 text-start px-3 text-sm font-normal text-black">
+                                            {payment.transaction
+                                                .jenis_pesanan == "takeaway" ? (
+                                                <span>Take away</span>
+                                            ) : (
+                                                <span>Dine in</span>
+                                            )}
+                                        </td>
+
+                                        <td className="text-nowrap capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                            <span className="px-2 py-1 rounded-md bg-green-50 text-green-700 font-medium">
+                                                {formatRupiah(
+                                                    payment.transaction.subtotal
                                                 )}
-                                            </td>
+                                            </span>
+                                        </td>
+                                        {/* <td className="text-nowrap capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                            {payment.payment_method}
+                                        </td> */}
 
-                                            <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                <span className="px-2 py-1 rounded-md bg-green-50 text-green-700 font-medium">
-                                                    {formatRupiah(
-                                                        payment.transaction.subtotal
-                                                    )}
-                                                </span>
-                                            </td>
-                                            <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {payment.payment_method}
-                                            </td>
+                                        <td className="py-3 text-start px-3 text-xs font-medium  text-nowrap capitalize">
+                                            <span
+                                                className={clsx(
+                                                    "px-2 py-1 rounded-md block text-center",
+                                                    payment.payment_status ==
+                                                        "pending"
+                                                        ? "bg-yellow-100 text-orange-600"
+                                                        : "bg-blue-50 text-blue-700"
+                                                )}
+                                            >
+                                                {payment.payment_status}
+                                            </span>
+                                        </td>
 
-                                            <td className="py-3 text-start border-b px-3 text-xs font-medium  text-nowrap capitalize">
-                                                <span
-                                                    className={clsx(
-                                                        "px-2 py-1 rounded-md block text-center",
-                                                        payment.payment_status ==
-                                                            "pending"
-                                                            ? "bg-yellow-100 text-orange-600"
-                                                            : "bg-blue-50 text-blue-700"
-                                                    )}
+                                        <td className="text-start px-3 text-sm font-normal text-black">
+                                            <div className="relative flex flex-nowrap items-center shrink-0 justify-end gap-2 py-2">
+                                                {payment.payment_status ==
+                                                    "pending" && (
+                                                    <button
+                                                        onClick={(e) =>
+                                                            handleUpdateTransaction(
+                                                                e,
+                                                                payment.id,
+                                                                payment.payment_status
+                                                            )
+                                                        }
+                                                        className="yellow-button-sm flex flex-nowrap items-center gap-1"
+                                                    >
+                                                        <PiHandWithdraw
+                                                            width={8}
+                                                            height={8}
+                                                        />{" "}
+                                                        <span className="text-xs text-nowrap font-medium">
+                                                            Terima Pembayaran
+                                                        </span>
+                                                    </button>
+                                                )}
+
+                                                <button
+                                                    onClick={() =>
+                                                        openModal(payment)
+                                                    }
+                                                    className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl flex shrink-0 items-center gap-1"
                                                 >
-                                                    {payment.payment_status}
-                                                </span>
-                                            </td>
-
-                                            <td className="text-start px-3 border-b text-sm font-normal text-black">
-                                                <div className="relative flex flex-nowrap items-center shrink-0 justify-end gap-2 py-2">
-                                                    {payment.payment_status ==
-                                                        "pending" && (
-                                                        <button
-                                                            onClick={(e) =>
-                                                                handleUpdateTransaction(
-                                                                    e,
-                                                                    payment.id,
-                                                                    payment.payment_status
-                                                                )
-                                                            }
-                                                            className="yellow-button-sm flex flex-nowrap items-center gap-1"
-                                                        >
-                                                            <PiHandWithdraw
-                                                                width={8}
-                                                                height={8}
-                                                            />{" "}
-                                                            <span className="text-xs text-nowrap font-medium">
-                                                                Terima
-                                                                Pembayaran
-                                                            </span>
-                                                        </button>
-                                                    )}
-
-                                                    <button
-                                                        onClick={() =>
-                                                            openModal(
-                                                                payment
-                                                            )
-                                                        }
-                                                        className="primary-button-sm flex shrink-0 items-center gap-1"
-                                                    >
-                                                        <PiPencilDuotone
-                                                            width={8}
-                                                            height={8}
-                                                        />{" "}
-                                                        <span className="text-xs font-medium">
-                                                            Lihat
-                                                        </span>
-                                                    </button>
-                                                    <button
-                                                        onClick={() =>
-                                                            printPayment(
-                                                                payment
-                                                            )
-                                                        }
-                                                        className="danger-button-sm shrink-0 flex items-center gap-1"
-                                                    >
-                                                        <BiPrinter
-                                                            width={8}
-                                                            height={8}
-                                                        />{" "}
-                                                        <span className="text-xs font-medium">
-                                                            Cetak
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )
-                                )}
+                                                    <PiPencilDuotone
+                                                        width={8}
+                                                        height={8}
+                                                    />{" "}
+                                                    <span className="text-xs font-medium">
+                                                        Lihat
+                                                    </span>
+                                                </button>
+                                                <button
+                                                    onClick={() =>
+                                                        printPayment(payment)
+                                                    }
+                                                    className="text-xs font-medium text-red-500 border border-red-500 rounded-3xl px-5 py-2 md:order-1 order-2 hover:bg-red-500 hover:text-white transition shrink-0 flex items-center gap-1"
+                                                >
+                                                    <BiPrinter
+                                                        width={8}
+                                                        height={8}
+                                                    />{" "}
+                                                    <span className="text-xs font-medium">
+                                                        Cetak
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
                             </table>
                         </div>
 
@@ -401,7 +403,10 @@ const Index = ({ auth, payments, today_date }) => {
                                         Customer
                                     </span>
                                     <span className="">
-                                        {selectedPayment.transaction.nama_pelanggan}
+                                        {
+                                            selectedPayment.transaction
+                                                .nama_pelanggan
+                                        }
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
@@ -409,7 +414,10 @@ const Index = ({ auth, payments, today_date }) => {
                                         Kode Transaksi
                                     </span>
                                     <span className="uppercase">
-                                        {selectedPayment.transaction.kode_transaksi}
+                                        {
+                                            selectedPayment.transaction
+                                                .kode_transaksi
+                                        }
                                     </span>
                                 </div>
                                 {/* <div className="flex items-center justify-between mb-2">
@@ -433,14 +441,16 @@ const Index = ({ auth, payments, today_date }) => {
                                         Jenis Pesanan
                                     </span>
                                     <span className="">
-                                        {selectedPayment.transaction.jenis_pesanan ==
-                                        "dinein"
+                                        {selectedPayment.transaction
+                                            .jenis_pesanan == "dinein"
                                             ? "Dine in"
                                             : "Take away"}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">Payment_status</span>
+                                    <span className="font-medium">
+                                        Payment_status
+                                    </span>
                                     <span
                                         className={clsx(
                                             "capitalize px-2 py-1 rounded-md text-sm font-medium",
@@ -514,7 +524,9 @@ const Index = ({ auth, payments, today_date }) => {
                             <div className="flex items-center justify-between mb-2 mt-2">
                                 <span className="font-medium">Subtotal</span>
                                 <span className="text-blue-600 font-medium">
-                                    {formatRupiah(selectedPayment.transaction.subtotal)}
+                                    {formatRupiah(
+                                        selectedPayment.transaction.subtotal
+                                    )}
                                 </span>
                             </div>
                         </motion.div>

@@ -11,42 +11,12 @@ import Echo from "laravel-echo";
 export default function AuthenticatedLayout({ children }) {
     const user = usePage().props.auth.user;
 
-    const { props } = usePage();
-    const { success, error } = props.flash || {};
-
-    useEffect(() => {
-        if (success) {
-            Swal.fire({
-                icon: "success",
-                title: "Success",
-                text: success,
-                toast: true,
-                position: "top-end",
-                timer: 3000,
-                showConfirmButton: false,
-            });
-        }
-
-        if (error) {
-            Swal.fire({
-                icon: "error",
-                title: "Error",
-                text: error,
-                toast: true,
-                position: "top-end",
-                timer: 3000,
-                showConfirmButton: false,
-            });
-        }
-    }, [success, error]);
-
-    const name = "Coffee";
+    const name = "Cinamon";
 
     const { isSidebarClosed, toggleSidebar } = useSidebarStore();
 
     const [message, setMessage] = useState("");
     const [hasNewNotification, setHasNewNotification] = useState(false);
-
 
     useEffect(() => {
         window.Pusher = Pusher;
@@ -93,8 +63,8 @@ export default function AuthenticatedLayout({ children }) {
     return (
         <div
             className={clsx(
-                "relative overflow-x-hidden md:h-screen lg:grid grid-cols-1 gap-3 max-w-screen-sm md:max-w-full bg-white transition-all duration-1000",
-                isSidebarClosed ? "md:pl-20 lg:pl-28" : "md:pl-56 lg:pl-72"
+                "relative overflow-x-hidden md:min-h-screen min-h-screen  lg:grid grid-cols-1 gap-3 max-w-screen-sm md:max-w-full bg-neutral-50 transition-all duration-1000",
+                isSidebarClosed ? "md:pl-14 lg:pl-16" : "md:pl-52 lg:pl-60"
             )}
         >
             <Sidebar
@@ -104,7 +74,7 @@ export default function AuthenticatedLayout({ children }) {
                 toggleSidebar={toggleSidebar}
             />
 
-            <div className="bg-transparent p-5 lg:min-h-[50vh]">
+            <div className="bg-transparent lg:min-h-[50vh]">
                 <Header
                     name={name}
                     user={user}
@@ -112,7 +82,9 @@ export default function AuthenticatedLayout({ children }) {
                     isNewMessageReceive={hasNewNotification}
                     onNotificationRead={() => setHasNewNotification(false)}
                 />
-                {children}
+                <div className="px-5 md:px-10">
+                    {children}
+                </div>
             </div>
 
             {/* <BottomNav isDarkMode={isDarkMode} /> */}
