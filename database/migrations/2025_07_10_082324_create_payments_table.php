@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('transaction_id');
             $table->string('midtrans_transaction_id')->nullable();
-            $table->enum('payment_status', ['pending', 'paid', 'success', 'failed', 'expired'])->default('pending');
+            $table->enum('payment_status', ['pending', 'paid', 'diproses', 'selesai', 'dibatalkan', 'failed', 'expired'])->default('pending');
             $table->string('payment_method')->nullable();
             $table->decimal('transaction_fees', 10, 2)->nullable();
             $table->timestamps();

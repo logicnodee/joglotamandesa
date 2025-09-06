@@ -3,15 +3,8 @@ import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { PiMinusBold, PiPlusBold, PiTrashDuotone, PiX } from "react-icons/pi";
 const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
-    const {
-        cartItems,
-        isOpenCustomerDetails,
-        closeModal,
-        decreaseQuantity,
-        increaseQuantity,
-        removeItem,
-        updateNote,
-    } = useCartStore();
+    const { cartItems, isOpenCustomerDetails, closeModal } = useCartStore();
+
     return (
         <AnimatePresence>
             {isOpenCustomerDetails && (
@@ -43,7 +36,9 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
 
                         <div className="grid md:grid-cols-3 gap-2 md:gap-10 py-20 lg:py-0">
                             <div className="bg-white px-5 py-3">
-                                <h1 className="text-sm font-bold text-black mb-5">Informasi Pelanggan</h1>
+                                <h1 className="text-sm font-bold text-black mb-5">
+                                    Informasi Pelanggan
+                                </h1>
                                 <div className="lg:mb-3 mb-2">
                                     <input
                                         type="hidden"
@@ -131,77 +126,113 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
 
                             <div className="md:col-span-2">
                                 <div className="px-5 py-3 bg-white">
-                                    <div className="">
-                                        <h1 className="text-sm font-bold text-black">
-                                            Detail Pesanan
-                                        </h1>
-                                    </div>
-                                    {cartItems.map((item, i) => (
+                                    <h1 className="text-sm font-bold text-black">
+                                        Detail Pesanan
+                                    </h1>
+
+                                    {cartItems.length === 0 && (
+                                        <p className="text-xs mt-4">
+                                            Keranjang kosong
+                                        </p>
+                                    )}
+
+                                    {cartItems.map((item) => (
                                         <div
-                                            key={i}
+                                            key={item.uid}
                                             className="flex justify-between mt-5 h-full border-b border-neutral-50 pb-3"
                                         >
-                                            <div className="flex flex-col justify-between ">
-                                                <div className="block text-sm font-medium lg:font-bold">
+                                            <div className="flex flex-col">
+                                                <div className="text-sm font-medium">
                                                     {item.name}
                                                 </div>
-                                                <div>
-                                                    {item.note != "" && (
-                                                        <div className="flex gap-1.5 mt-1.5">
-                                                            {[
-                                                                "hot",
-                                                                "iced",
-                                                            ].map(
-                                                                (
-                                                                    noteOption
-                                                                ) => (
-                                                                    <label
+
+                                                {/* VARIAN */}
+                                                {item?.is_serving_temperature_on ===
+                                                    0 && (
+                                                    <div className="mt-1 flex gap-2">
+                                                        {["hot", "iced"].map(
+                                                            (v) => (
+                                                                <button
+                                                                    key={v}
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        useCartStore
+                                                                            .getState()
+                                                                            .updateCartItem(
+                                                                                item.uid,
+                                                                                {
+                                                                                    note: v,
+                                                                                }
+                                                                            )
+                                                                    }
+                                                                    className={clsx(
+                                                                        "px-2 py-1 text-xs rounded-md border",
+                                                                        item.note ===
+                                                                            v
+                                                                            ? "bg-green-700 text-white"
+                                                                            : "bg-white text-black"
+                                                                    )}
+                                                                >
+                                                                    {v}
+                                                                </button>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                )}
+
+                                                {/* EXTRAS (single) */}
+                                                {item?.extras?.length > 0 && (
+                                                    <div className="mt-2">
+                                                        <p className="text-xs font-bold">
+                                                            Tambahan:
+                                                        </p>
+                                                        <div className="flex flex-wrap gap-2 mt-1">
+                                                            {item.extras.map(
+                                                                (ex) => (
+                                                                    <button
                                                                         key={
-                                                                            noteOption
+                                                                            ex.id
+                                                                        }
+                                                                        type="button"
+                                                                        disabled={
+                                                                            ex.is_available ==
+                                                                            1
+                                                                        }
+                                                                        onClick={() =>
+                                                                            useCartStore
+                                                                                .getState()
+                                                                                .selectExtra(
+                                                                                    item.uid,
+                                                                                    ex.id
+                                                                                )
                                                                         }
                                                                         className={clsx(
-                                                                            "cursor-pointer px-4 py-1 rounded-xl text-xs font-medium border",
-                                                                            item.note ===
-                                                                                noteOption
-                                                                                ? "bg-green-50 border-green-700 text-green-700"
-                                                                                : "border-neutral-200 text-green-700"
+                                                                            "px-2 py-1 text-xs rounded-md border",
+                                                                            ex.selected
+                                                                                ? "bg-green-700 text-white"
+                                                                                : "bg-white text-black",
+                                                                            ex.is_available ==
+                                                                                1 &&
+                                                                                "opacity-50 cursor-not-allowed"
                                                                         )}
                                                                     >
-                                                                        <input
-                                                                            type="radio"
-                                                                            name={`note-${item.id}-${i}`}
-                                                                            value={
-                                                                                noteOption
-                                                                            }
-                                                                            checked={
-                                                                                item.note ===
-                                                                                noteOption
-                                                                            }
-                                                                            onChange={() =>
-                                                                                updateNote(
-                                                                                    item.id,
-                                                                                    item.note,
-                                                                                    noteOption
-                                                                                )
-                                                                            }
-                                                                            className="hidden"
-                                                                        />
-                                                                        {noteOption ===
-                                                                        "hot"
-                                                                            ? "Hot"
-                                                                            : "Iced"}
-                                                                    </label>
+                                                                        {
+                                                                            ex.name
+                                                                        }
+                                                                    </button>
                                                                 )
                                                             )}
                                                         </div>
-                                                    )}
-                                                </div>
-                                                <div className="block lg:text-sm text-xs font-medium">
+                                                    </div>
+                                                )}
+
+                                                <div className="mt-2 text-xs font-medium">
                                                     {formatRupiah(item.total)}
                                                 </div>
                                             </div>
+
                                             <div className="flex flex-col items-end">
-                                                <div className="w-14 h-14 rounded-md overflow-hidden flex items-center justify-center">
+                                                <div className="w-14 h-14 overflow-hidden rounded-md">
                                                     <img
                                                         src={`/storage/${item.image}`}
                                                         className="w-full h-full object-cover"
@@ -209,57 +240,50 @@ const Carts = ({ data, isLoading, setData, formatRupiah, handleCheckout }) => {
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center gap-10">
+                                                <div className="flex items-center gap-3 mt-2">
                                                     <button
                                                         type="button"
-                                                        className="text-sm font-bold text-green-700"
                                                         onClick={() =>
-                                                            removeItem(
-                                                                item.id,
-                                                                item.note
-                                                            )
+                                                            useCartStore
+                                                                .getState()
+                                                                .decreaseQuantity(
+                                                                    item.uid
+                                                                )
                                                         }
+                                                        className="px-2 py-1 border rounded"
+                                                    >
+                                                        -
+                                                    </button>
+                                                    <div className="px-2">
+                                                        {item.quantity}
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            useCartStore
+                                                                .getState()
+                                                                .increaseQuantity(
+                                                                    item.uid
+                                                                )
+                                                        }
+                                                        className="px-2 py-1 border rounded"
+                                                    >
+                                                        +
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            useCartStore
+                                                                .getState()
+                                                                .removeItem(
+                                                                    item.uid
+                                                                )
+                                                        }
+                                                        className="text-red-500 ml-3"
                                                     >
                                                         Hapus
                                                     </button>
-
-                                                    <div className="">
-                                                        <div className="flex items-center mt-1.5 border bg-white border-green-700 rounded-2xl w-max">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    decreaseQuantity(
-                                                                        item.id,
-                                                                        (item.note =
-                                                                            item.note
-                                                                                ? item.note
-                                                                                : "")
-                                                                    )
-                                                                }
-                                                                className="lg:px-4 py-1.5 px-3 text-green-700 text-sm font-medium"
-                                                            >
-                                                                -
-                                                            </button>
-                                                            <span className="px-1 py-1.5 lg:text-sm text-green-700 text-xs font-normal">
-                                                                {item.quantity}
-                                                            </span>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    increaseQuantity(
-                                                                        item.id,
-                                                                        (item.note =
-                                                                            item.note
-                                                                                ? item.note
-                                                                                : "")
-                                                                    )
-                                                                }
-                                                                className="lg:px-4 py-1.5 px-3 text-green-700 text-sm font-medium"
-                                                            >
-                                                                +
-                                                            </button>
-                                                        </div>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

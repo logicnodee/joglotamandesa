@@ -3,6 +3,7 @@ import BackButton from "@/Layouts/Components/BackButton";
 import { Head, useForm, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useRef, useState } from "react";
+import { BiTrash } from "react-icons/bi";
 import Swal from "sweetalert2";
 
 const Edit = ({ auth, categories, product }) => {
@@ -16,8 +17,10 @@ const Edit = ({ auth, categories, product }) => {
         stock: product.stock || "",
         min_stock: product.min_stock || "",
         is_stock_available: product.is_stock_available === 0 ? 0 : 1,
-        is_serving_temperature_on: product.is_serving_temperature_on === 0 ? 0 : 1,
+        is_serving_temperature_on:
+            product.is_serving_temperature_on === 0 ? 0 : 1,
         category_id: product.category_id || "",
+        extras: Array.isArray(product.extras) ? product.extras : []
     });
 
     function handleChange(e) {
@@ -28,44 +31,77 @@ const Edit = ({ auth, categories, product }) => {
         }));
     }
 
-    function handleSubmit(e) {
-        e.preventDefault();
-        // const url = `/dashboard/products/update/${product.id}`;
+    function addExtra() {
+    setValues((prev) => ({
+        ...prev,
+        extras: [...prev.extras, { name: "", is_available: "0" }],
+    }));
+}
 
-        const formData = new FormData();
-        Object.keys(values).forEach((key) => {
-            if (values[key]) {
-                formData.append(key, values[key]);
+function updateExtra(index, field, value) {
+    setValues((prev) => {
+        const newExtras = [...prev.extras];
+        newExtras[index][field] = value;
+        return { ...prev, extras: newExtras };
+    });
+}
+
+function removeExtra(index) {
+    setValues((prev) => ({
+        ...prev,
+        extras: prev.extras.filter((_, i) => i !== index),
+    }));
+}
+
+function handleSubmit(e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+
+    Object.keys(values).forEach((key) => {
+        const val = values[key];
+
+        if (key === "extras") {
+            if (Array.isArray(val)) {
+                val.forEach((extra, idx) => {
+                    formData.append(`extras[${idx}][name]`, extra.name ?? "");
+                    formData.append(
+                        `extras[${idx}][is_available]`,
+                        extra.is_available ?? "0"
+                    );
+                });
             }
-        });
+        } else if (val !== undefined && val !== null && val !== "") {
+            formData.append(key, val);
+        }
+    });
 
-        router.post(route('dashboard.products.update', product.id), formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-            onSuccess: () => {
-                setValues({
-                    ...values,
-                    image: null,
-                });
+    router.post(route("dashboard.products.update", product.id), formData, {
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+        onSuccess: () => {
+            setValues((prev) => ({ ...prev, image: null }));
+            if (fileInputRef.current) {
                 fileInputRef.current.value = null;
-                Swal.fire({
-                    icon: "success",
-                    title: "Berhasil!",
-                    text: "Produk berhasil diperbarui.",
-                    confirmButtonColor: "#10B981",
-                });
-            },
-            onError: () => {
-                Swal.fire({
-                    icon: "error",
-                    title: "Gagal!",
-                    text: "Periksa kembali data yang Anda masukkan.",
-                    confirmButtonColor: "#EF4444",
-                });
-            },
-        });
-    }
+            }
+            Swal.fire({
+                icon: "success",
+                title: "Berhasil!",
+                text: "Produk berhasil diperbarui.",
+                confirmButtonColor: "#10B981",
+            });
+        },
+        onError: () => {
+            Swal.fire({
+                icon: "error",
+                title: "Gagal!",
+                text: "Periksa kembali data yang Anda masukkan.",
+                confirmButtonColor: "#EF4444",
+            });
+        },
+    });
+}
 
     const formatRupiah = (number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -111,8 +147,8 @@ const Edit = ({ auth, categories, product }) => {
             <div className="w-full h-auto bg-white px-2 pt-5 pb-20 mt-5 rounded-3xl shadow-xl">
                 <div className="p-4">
                     <div className="mb-5">
-                                                <BackButton link={'dashboard.products'} />
-                        
+                        <BackButton link={"dashboard.products"} />
+
                         <h1 className="text-xl font-bold text-black mt-2">
                             Ubah Produk
                         </h1>
@@ -121,10 +157,7 @@ const Edit = ({ auth, categories, product }) => {
                         </p>
                     </div>
 
-                    <form
-                        onSubmit={handleSubmit}
-                        className="space-y-2"
-                    >
+                    <form onSubmit={handleSubmit} className="space-y-2">
                         <input
                             id="product_id"
                             name="product_id"
@@ -148,8 +181,7 @@ const Edit = ({ auth, categories, product }) => {
                                     id="image"
                                     name="image"
                                     onChange={handleChange}
-                                        ref={fileInputRef}
-
+                                    ref={fileInputRef}
                                 />
                             </div>
 
@@ -170,9 +202,8 @@ const Edit = ({ auth, categories, product }) => {
                                     name="name"
                                     autoComplete="off"
                                     value={values.name}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                 />
-                                
                             </div>
 
                             <div>
@@ -190,7 +221,7 @@ const Edit = ({ auth, categories, product }) => {
                                     name="price"
                                     autoComplete="off"
                                     value={values.price}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                     placeholder="Contoh: 25000"
                                 />
                                 {values.price && (
@@ -215,7 +246,7 @@ const Edit = ({ auth, categories, product }) => {
                                     name="discount"
                                     autoComplete="off"
                                     value={values.discount}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                     placeholder="(Opsional)"
                                 />
                                 <p className="text-sm font-normal mt-1.5 text-black">
@@ -238,8 +269,8 @@ const Edit = ({ auth, categories, product }) => {
                                     name="stock"
                                     autoComplete="off"
                                     value={values.stock}
-                                        onChange={handleChange}
-                                        required
+                                    onChange={handleChange}
+                                    required
                                 />
                             </div>
                             <div>
@@ -257,11 +288,10 @@ const Edit = ({ auth, categories, product }) => {
                                     name="min_stock"
                                     autoComplete="off"
                                     value={values.min_stock}
-                                        onChange={handleChange}
-                                        required
+                                    onChange={handleChange}
+                                    required
                                 />
                             </div>
-
 
                             <div>
                                 <label
@@ -275,7 +305,7 @@ const Edit = ({ auth, categories, product }) => {
                                     id="is_stock_available"
                                     name="is_stock_available"
                                     value={values.is_stock_available}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                 >
                                     <option value="0">Tersedia</option>
                                     <option value="1">Tidak Tersedia</option>
@@ -288,18 +318,20 @@ const Edit = ({ auth, categories, product }) => {
                                     className="text-sm font-medium text-black mb-2 block"
                                 >
                                     Aktifkan Fitur Hot / Iced
-                                    <span className="block text-xs font-normal">Ketika diaktifkan maka produk dapat dipilih untuk dihidangkan panas atau dingin</span>
+                                    <span className="block text-xs font-normal">
+                                        Ketika diaktifkan maka produk dapat
+                                        dipilih untuk dihidangkan panas atau
+                                        dingin
+                                    </span>
                                 </label>
                                 <select
                                     className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
                                     id="is_serving_temperature_on"
                                     name="is_serving_temperature_on"
                                     value={values.is_serving_temperature_on}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                 >
-                                    <option value="0">
-                                        Aktifkan
-                                    </option>
+                                    <option value="0">Aktifkan</option>
                                     <option value="1">Jangan Aktifkan</option>
                                 </select>
                             </div>
@@ -316,7 +348,7 @@ const Edit = ({ auth, categories, product }) => {
                                     id="category_id"
                                     name="category_id"
                                     value={values.category_id}
-                                        onChange={handleChange}
+                                    onChange={handleChange}
                                 >
                                     <option value="">
                                         -- Pilih Kategori --
@@ -333,11 +365,88 @@ const Edit = ({ auth, categories, product }) => {
                             </div>
                         </div>
 
+                        <div className="grid md:grid-cols-3 items-start">
+                            <h3 className="text-sm font-bold md:mb-0 mb-5">
+                                Item tambahan untuk produk ini{" "}
+                                <span className="text-red-500">*</span>
+                            </h3>
+
+                            <div className="md:col-span-2 bg-neutral-100 p-5 space-y-5">
+                                {values.extras.map((extra, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex flex-wrap items-center gap-2"
+                                    >
+                                        <div className="md:flex-1 w-full md:w-auto">
+                                            <label
+                                                htmlFor={`extraName${index}`}
+                                                className="text-xs font-medium text-black mb-2 block"
+                                            >
+                                                Item
+                                            </label>
+                                            <input
+                                                type="text"
+                                                className="w-full border rounded-md py-2.5 px-2 text-xs font-normal text-black bg-white"
+                                                id={`extraName${index}`}
+                                                value={extra.name}
+                                                onChange={(e) =>
+                                                    updateExtra(
+                                                        index,
+                                                        "name",
+                                                        e.target.value
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="md:flex-1 w-full md:w-auto">
+                                            <label
+                                                htmlFor={`itemMin${index}`}
+                                                className="text-xs font-medium text-black mb-2 block"
+                                            >
+                                                Aktifkan/Nonaktifkan
+                                            </label>
+                                            <select
+                                                id={`is_available${index}`}
+                                                value={extra.is_available} // <- kontrol dengan value
+                                                onChange={(e) =>
+                                                    updateExtra(
+                                                        index,
+                                                        "is_available",
+                                                        e.target.value
+                                                    )
+                                                }
+                                                className="border rounded-md py-2.5 px-2 text-xs font-normal text-black bg-white w-full"
+                                            >
+                                                <option value="0">
+                                                    Tersedia
+                                                </option>
+                                                <option value="1">
+                                                    Kosong
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeExtra(index)}
+                                            className="text-black flex-1 justify-end flex md:flex-initial"
+                                        >
+                                            <BiTrash />
+                                        </button>
+                                    </div>
+                                ))}
+
+                                <button
+                                    type="button"
+                                    onClick={addExtra}
+                                    className="px-3 py-2 block w-full font-bold rounded-md text-blue-700 bg-white border border-blue-700 text-xs hover:bg-blue-700 hover:text-white transition"
+                                >
+                                    + Tambah Item
+                                </button>
+                            </div>
+                        </div>
+
                         <div className="">
-                            <button
-                                
-                                className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
-                            >
+                            <button className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl">
                                 Simpan Perubahan
                             </button>
                         </div>

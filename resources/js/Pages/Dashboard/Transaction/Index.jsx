@@ -2,7 +2,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useMemo, useState } from "react";
-import { BiPrinter, BiSearch } from "react-icons/bi";
+import { BiPrinter, BiSearch, BiX } from "react-icons/bi";
 import { PiHandWithdraw, PiPencilDuotone, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
 const Index = ({ auth, payments, today_date }) => {
@@ -44,7 +44,29 @@ const Index = ({ auth, payments, today_date }) => {
         e.preventDefault();
 
         router.post(
-            route("dashboard.transactions.update", paymentId),
+            route("dashboard.transactions.update.process", paymentId),
+            {},
+            {
+                preserveScroll: true,
+            }
+        );
+    };
+    const handleUpdateToFinished = (e, paymentId) => {
+        e.preventDefault();
+
+        router.post(
+            route("dashboard.transactions.update.finish", paymentId),
+            {},
+            {
+                preserveScroll: true,
+            }
+        );
+    };
+    const handleUpdateToCancelled = (e, paymentId) => {
+        e.preventDefault();
+
+        router.post(
+            route("dashboard.transactions.update.cancel", paymentId),
             {},
             {
                 preserveScroll: true,
@@ -71,10 +93,11 @@ const Index = ({ auth, payments, today_date }) => {
     const itemsHtml = payment.transaction.items
         .map(
             (item) => `
-        <div style="display: flex; justify-content: space-between; font-size: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items:center; font-size: 12px; margin-bottom: 7px;">
           <div>
-            <div>${item.name} ${item.note && ` - ${item.note}`}</div>
-            <div style="font-size: 9px; color: #555;">
+            <div style="text-transform: capitalize;"><span style="font-weight: bold;">${item.name}</span> ${item.note && ` - ${item.note}`}</div>
+            <div>${item.extra ? (item.extra) : ""}</div>
+            <div style="font-size: 12px; color: #555;">
               ${item.quantity} x ${formatRupiah(item.price)} ${
                 item.discount ? `- ${item.discount}%` : ""
             }
@@ -90,15 +113,15 @@ const Index = ({ auth, payments, today_date }) => {
     <html>
       <head>
         <style>
-          body { font-family: monospace; margin: 0; padding: 8px; font-size: 10px; width: 220px; }
+          body { font-family: monospace; margin: 0; padding-left: 5px; padding-right: 5px; padding-top: 10px; padding-bottom: 10px; font-size: 12px; width: 220px; }
           .text-center { text-align: center; }
           .bold { font-weight: bold; }
           .divider { border-top: 1px dashed #000; margin: 4px 0; }
         </style>
       </head>
       <body>
-        <div class="text-center bold">Coffee</div>
-        <div class="text-center">${new Date(payment.updated_at).toLocaleString()}</div>
+        <div class="text-center bold">Cinamon</div>
+        <div class="text-center">${new Date(payment.created_at).toLocaleString()}</div>
         <div class="divider"></div>
         <div>
           <div style="text-transform: uppercase;">Kode: ${payment.transaction.kode_transaksi}</div>
@@ -112,7 +135,7 @@ const Index = ({ auth, payments, today_date }) => {
         ${itemsHtml}
         <div class="divider"></div>
         <div style="display: flex; justify-content: space-between;" class="bold">
-          <span>Subtotal:</span>
+          <span>Total:</span>
           <span>${formatRupiah(payment.transaction.subtotal)}</span>
         </div>
         <div class="text-center" style="margin-top: 8px;">Terima kasih!</div>
@@ -120,7 +143,7 @@ const Index = ({ auth, payments, today_date }) => {
     </html>
   `;
 
-    const printWindow = window.open("", "_blank");
+    const printWindow = window.open("", "printStruk");
     printWindow.document.open();
     printWindow.document.write(notaHtml);
     printWindow.document.close();
@@ -128,8 +151,6 @@ const Index = ({ auth, payments, today_date }) => {
     printWindow.onload = () => {
         printWindow.focus();
         printWindow.print();
-        // ❌ jangan langsung close di Android
-        // printWindow.close();
     };
 };
 
@@ -288,7 +309,7 @@ const Index = ({ auth, payments, today_date }) => {
                                         <td className="text-start px-3 text-sm font-normal text-black">
                                             <div className="relative flex flex-nowrap items-center shrink-0 justify-end gap-2 py-2">
                                                 {payment.payment_status ==
-                                                    "pending" && (
+                                                    "paid" && (
                                                     <button
                                                         onClick={(e) =>
                                                             handleUpdateTransaction(
@@ -304,7 +325,49 @@ const Index = ({ auth, payments, today_date }) => {
                                                             height={8}
                                                         />{" "}
                                                         <span className="text-xs text-nowrap font-medium">
-                                                            Terima Pembayaran
+                                                            Proses
+                                                        </span>
+                                                    </button>
+                                                )}
+                                                {payment.payment_status ==
+                                                    "diproses" && (
+                                                    <button
+                                                        onClick={(e) =>
+                                                            handleUpdateToFinished(
+                                                                e,
+                                                                payment.id,
+                                                                payment.payment_status
+                                                            )
+                                                        }
+                                                        className="yellow-button-sm flex flex-nowrap items-center gap-1"
+                                                    >
+                                                        <PiHandWithdraw
+                                                            width={8}
+                                                            height={8}
+                                                        />{" "}
+                                                        <span className="text-xs text-nowrap font-medium">
+                                                            Selesai
+                                                        </span>
+                                                    </button>
+                                                )}
+                                                {payment.payment_status !=
+                                                    "dibatalkan" && (
+                                                    <button
+                                                        onClick={(e) =>
+                                                            handleUpdateToCancelled(
+                                                                e,
+                                                                payment.id,
+                                                                payment.payment_status
+                                                            )
+                                                        }
+                                                        className="danger-button-sm flex flex-nowrap items-center gap-1"
+                                                    >
+                                                        <BiX
+                                                            width={5}
+                                                            height={5}
+                                                        />{" "}
+                                                        <span className="text-xs text-nowrap font-medium">
+                                                            Batalkan Pesanan
                                                         </span>
                                                     </button>
                                                 )}
@@ -494,7 +557,7 @@ const Index = ({ auth, payments, today_date }) => {
                                                         {item.name}
                                                     </td>
                                                     <td className="p-2 text-orange-500 capitalize font-semibold">
-                                                        {item.note}
+                                                        {item.extra}
                                                     </td>
                                                     <td className="p-2">
                                                         {item.quantity}

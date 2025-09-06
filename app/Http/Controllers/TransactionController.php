@@ -53,10 +53,27 @@ class TransactionController extends Controller
 
 
 
-    public function update(Payment $payment)
+   
+    public function updateToProcessed(Payment $payment)
     {
         $payment->update([
-            'payment_status' => 'success',
+            'payment_status' => 'diproses',
+        ]);
+
+        return back();
+    }
+    public function updateToSelesai(Payment $payment)
+    {
+        $payment->update([
+            'payment_status' => 'selesai',
+        ]);
+
+        return back();
+    }
+    public function updateToDibatalkan(Payment $payment)
+    {
+        $payment->update([
+            'payment_status' => 'dibatalkan',
         ]);
 
         return back();
@@ -131,7 +148,7 @@ class TransactionController extends Controller
     public function show()
     {
 
-        $categories = Category::with('products.category')->get();
+        $categories = Category::with(['products.category', 'products.extras'])->get();
 
         return Inertia::render('Landing/Menu', [
             'categories' => $categories
@@ -185,11 +202,6 @@ class TransactionController extends Controller
             'subtotal' => $subtotal,
         ]);
 
-        OneSignalService::send(
-        "Transaksi Baru 🚀",
-        "Pesanan dari {$transaction->nama_pelanggan}",
-        url('/dashboard/transactions')
-    );
 
         foreach ($items as $item) {
             Item::create([

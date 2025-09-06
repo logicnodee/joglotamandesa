@@ -9,6 +9,7 @@ import Products from "./Menu/Products";
 import LandingFooter from "./Menu/LandingFooter";
 import Carts from "./Menu/Carts";
 import axios from "axios";
+import ProductOptionModal from "./Menu/ProductOptionModal";
 
 const Menu = ({ categories }) => {
     const { cartItems, toggleCustomerDetails } = useCartStore();
@@ -279,6 +280,8 @@ const Menu = ({ categories }) => {
                     filteredProducts={filteredProducts}
                     formatRupiah={formatRupiah}
                 />
+
+                 <ProductOptionModal formatRupiah={formatRupiah} />
 
                 <LandingFooter formatRupiah={formatRupiah} />
 

@@ -41,7 +41,7 @@ class ProductController extends Controller
 
     public function fetchProducts(Request $request)
     {
-        $query = Product::with('category')->orderBy('name', 'asc');
+        $query = Product::with(['category', 'extras'])->orderBy('name', 'asc');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -154,6 +154,9 @@ class ProductController extends Controller
             'min_stock' => 'required|numeric|min:0',
             'is_serving_temperature_on' => 'required|boolean',
             'category_id' => 'required|uuid|exists:categories,id',
+            'extras'           => 'nullable|array',
+            'extras.*.name'       => 'required_with:extras|string|max:255',
+            'extras.*.is_available'  => 'nullable', 
         ]);
 
         $is_stock_available = $request->is_stock_available == 1 ? 1 : 0;
@@ -175,7 +178,7 @@ class ProductController extends Controller
             ? $request->price - ($request->price * ($request->discount / 100))
             : $request->price;
 
-        Product::create([
+        $product = Product::create([
             'id' => Str::uuid(),
             'name' => $validated['name'],
             'image' => $path,
@@ -189,11 +192,21 @@ class ProductController extends Controller
             'category_id' => $validated['category_id'],
         ]);
 
+        if (!empty($validated['extras'])) {
+            foreach ($validated['extras'] as $extra) {
+                $product->extras()->create([
+                    'id'        => Str::uuid(),
+                    'name'      => $extra['name'],
+                ]);
+            }
+        }
+
         return redirect()->route('dashboard.products')->with('success', 'Produk berhasil ditambahkan!');
     }
 
     public function edit(Request $request, Product $product)
     {
+        $product->load('extras');
         return Inertia::render('Dashboard/Product/Edit', [
             'product' => $product,
             'categories' => Category::all()
@@ -214,6 +227,10 @@ class ProductController extends Controller
             'min_stock' => 'required|numeric|min:0',
             'is_stock_available' => 'nullable|boolean',
             'category_id' => 'required|uuid|exists:categories,id',
+            'extras'           => 'nullable|array',
+            'extras.*.id'         => 'nullable|uuid|exists:extras,id',
+            'extras.*.name'       => 'required_with:extras|string|max:255',
+            'extras.*.is_available'  => 'required',
         ]);
 
         $product = Product::find($id);
@@ -253,6 +270,37 @@ class ProductController extends Controller
         $product->category_id = $request->category_id;
 
         $product->save();
+
+        $existingIds = $product->extras()->pluck('id')->toArray();
+        $sentIds = [];
+
+        if (!empty($request['extras'])) {
+            foreach ($request['extras'] as $extra) {
+                if (!empty($extra['id'])) {
+                    // update item lama
+                    $product->extras()->where('id', $extra['id'])->update([
+                        'name'      => $extra['name'],
+                        'is_available' => $extra['is_available'],
+                    ]);
+                    $sentIds[] = $extra['id'];
+                } else {
+                    // tambah item baru
+                    $newExtra = $product->extras()->create([
+                        'id'        => Str::uuid(),
+                        'name'      => $extra['name'],
+                        'is_available' => $extra['is_available'],
+                    ]);
+                    $sentIds[] = $newExtra->id;
+                }
+            }
+        }
+
+        // hapus item lama yang tidak dikirim lagi
+        $toDelete = array_diff($existingIds, $sentIds);
+        if (!empty($toDelete)) {
+            $product->extras()->whereIn('id', $toDelete)->delete();
+        }
+
 
         return redirect()->route('dashboard.products')->with('success', 'Produk berhasil diperbarui!');
     }

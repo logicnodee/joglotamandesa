@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'staff',
                 'department' => 'kasir',
             ],
-            
+
         ];
 
         DB::table('users')->insert($users);
@@ -57,6 +57,10 @@ class DatabaseSeeder extends Seeder
 
         DB::table('categories')->insert($categories);
 
-        
+
+
+        $this->call([
+            ProductSeeder::class,
+        ]);
     }
 }

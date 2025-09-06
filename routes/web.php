@@ -100,7 +100,10 @@ Route::middleware('auth', 'web')->group(function () {
     Route::get('/dashboard/transactions', [TransactionController::class, 'index'])->name('dashboard.transactions');
     // Route::get('/dashboard/transactions/create', [TransactionController::class, 'add'])->name('dashboard.transactions.add');
     // Route::post('/dashboard/transactions/store', [TransactionController::class, 'store'])->name('dashboard.transactions.store');
-    Route::post('/dashboard/transactions/{payment}/update', [TransactionController::class, 'update'])->name('dashboard.transactions.update');
+    
+    Route::post('/dashboard/transactions/{payment}/update/processed', [TransactionController::class, 'updateToProcessed'])->name('dashboard.transactions.update.process');
+    Route::post('/dashboard/transactions/{payment}/update/finish', [TransactionController::class, 'updateToSelesai'])->name('dashboard.transactions.update.finish');
+    Route::post('/dashboard/transactions/{payment}/update/cancelled', [TransactionController::class, 'updateToDibatalkan'])->name('dashboard.transactions.update.cancel');
 
 
     Route::get('/dashboard/review/transactions', [ReviewController::class, 'transactions'])->name('dashboard.reviews.transaction');

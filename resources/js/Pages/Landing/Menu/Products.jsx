@@ -12,13 +12,12 @@ const Products = ({ filteredProducts, formatRupiah }) => {
     };
 
     const getRemainingStock = (product) => {
-  const inCart = cartItems
-    .filter((item) => item.id === product.id)
-    .reduce((sum, item) => sum + item.quantity, 0);
+        const inCart = cartItems
+            .filter((item) => item.id === product.id)
+            .reduce((sum, item) => sum + item.quantity, 0);
 
-  return product.stock - inCart;
-};
-
+        return product.stock - inCart;
+    };
 
     return (
         <div className={clsx("overflow-x-hidden")}>
@@ -46,17 +45,30 @@ const Products = ({ filteredProducts, formatRupiah }) => {
                                 <h2 className="text-sm font-bold text-black">
                                     {product.name}
                                 </h2>
+                                <div className="flex flex-nowrap overflow-x-auto items-center gap-1.5">
+                                    {product.extras.map((extra, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="bg-neutral-100 text-black text-xs px-5 py-1.5"
+                                        >
+                                            {extra.name}
+                                        </div>
+                                    ))}
+                                </div>
 
                                 <div className="flex items-center justify-between">
-  {product.is_stock_available == 1 || getRemainingStock(product) <= 0 ? (
-    <p className="text-red-500 text-xs">Tidak Tersedia</p>
-  ) : (
-    <p className="text-gray-400 text-xs">
-      ({getRemainingStock(product)}) Tersedia
-    </p>
-  )}
-</div>
-
+                                    {product.is_stock_available == 1 ||
+                                    getRemainingStock(product) <= 0 ? (
+                                        <p className="text-red-500 text-xs">
+                                            Tidak Tersedia
+                                        </p>
+                                    ) : (
+                                        <p className="text-gray-400 text-xs">
+                                            ({getRemainingStock(product)})
+                                            Tersedia
+                                        </p>
+                                    )}
+                                </div>
 
                                 <div className="flex md:flex-col items-center md:items-start justify-between w-full">
                                     <p className="text-sm font-bold text-black md:mb-3">
@@ -78,83 +90,31 @@ const Products = ({ filteredProducts, formatRupiah }) => {
                                         )}
                                     </p>
 
-                                    {product.is_serving_temperature_on == 0 &&
-                                    product.is_stock_available == 0 ? (
-                                        <div className="grid grid-cols-2 gap-2 md:self-end">
-                                            <button
-                                                type="button"
-                                                disabled={
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                }
-                                                onClick={() =>
-                                                    handleAddToCart(
-                                                        product,
-                                                        "hot"
-                                                    )
-                                                }
-                                                className={clsx(
-                                                    "px-3 py-2 border rounded-2xl text-xs flex items-center font-bold",
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                                                        : "border-green-700 text-green-700 hover:bg-green-100"
-                                                )}
-                                            >
-                                                + Hot
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                }
-                                                onClick={() =>
-                                                    handleAddToCart(
-                                                        product,
-                                                        "iced"
-                                                    )
-                                                }
-                                                className={clsx(
-                                                    "px-3 py-2 rounded-2xl text-xs flex items-center font-bold",
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                                                        : "bg-green-700 text-white hover:bg-green-600"
-                                                )}
-                                            >
-                                                + Iced
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        product.is_stock_available == 0 && (
-                                            <button
-                                                type="button"
-                                                disabled={
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                }
-                                                onClick={() =>
-                                                    handleAddToCart(product)
-                                                }
-                                                className={clsx(
-                                                    "w-5 h-5 rounded-full overflow-hidden flex items-center justify-center md:self-end",
-                                                    getTotalCartQuantity(
-                                                        product.id
-                                                    ) >= product.stock
-                                                        ? "bg-gray-400 cursor-not-allowed"
-                                                        : "bg-green-700 hover:bg-green-600"
-                                                )}
-                                            >
-                                                <BiPlus className="text-white font-bold w-4 h-4" />
-                                            </button>
-                                        )
-                                    )}
+                                    <button
+  type="button"
+  disabled={getTotalCartQuantity(product.id) >= product.stock}
+  onClick={() => {
+    // buka modal jika VARIAN aktif (=== 0 menurut Anda) atau jika ada extras
+    if (
+      product.is_serving_temperature_on === 0 ||
+      (Array.isArray(product.extras) && product.extras.length > 0)
+    ) {
+      useCartStore.getState().openProductModal(product);
+    } else {
+      // langsung add
+      useCartStore.getState().handleAddToCart(product, { note: "", extraId: null });
+    }
+  }}
+  className={clsx(
+    "px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-center md:self-end transition",
+    getTotalCartQuantity(product.id) >= product.stock
+      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+      : "bg-green-700 text-white hover:bg-green-600"
+  )}
+>
+  Tambah ke Keranjang
+</button>
+
                                 </div>
                             </div>
                         </div>
