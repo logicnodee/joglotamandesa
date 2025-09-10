@@ -14,6 +14,6 @@ class Payment extends Model
     protected $guarded = ['id'];
 
     public function transaction(){
-        return $this->belongsTo(Transaction::class)->withTrashed();
+        return $this->belongsTo(Transaction::class);
     }
 }

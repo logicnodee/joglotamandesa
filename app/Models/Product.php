@@ -18,4 +18,8 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
+
+    public function extras(){
+        return $this->hasMany(Extra::class);
+    }
 }

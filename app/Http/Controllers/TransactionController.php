@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\OneSignalService;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,26 +19,40 @@ class TransactionController extends Controller
 {
     public function index()
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
+    
         Carbon::setLocale('id');
         $today = Carbon::now()->toDateString();
 
         $today_date = Carbon::now()->translatedFormat('l, d F Y');
 
-        $transactions = Transaction::with('items')
-            ->whereDate('created_at', $today)
-            ->orderBy('updated_at', 'desc')
+        $payments = Payment::with('transaction.items')
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return Inertia::render('Dashboard/Transaction/Index', [
-            'transactions' => $transactions,
+            'payments' => $payments,
             'today_date' => $today_date
         ]);
     }
+    // public function index()
+    // {
+    
+    //     Carbon::setLocale('id');
+    //     $today = Carbon::now()->toDateString();
+
+    //     $today_date = Carbon::now()->translatedFormat('l, d F Y');
+
+    //     $payments = Payment::with('transaction.items')
+    //         ->whereDate('created_at', $today)
+    //         ->orderBy('created_at', 'desc')
+    //         ->get();
+
+    //     return Inertia::render('Dashboard/Transaction/Index', [
+    //         'payments' => $payments,
+    //         'today_date' => $today_date
+    //     ]);
+    // }
+    
 
 
     public function add()
@@ -54,10 +71,27 @@ class TransactionController extends Controller
 
 
 
-    public function update(Transaction $transaction)
+   
+    public function updateToProcessed(Payment $payment)
     {
-        $transaction->update([
-            'status' => 'sudah dibayar',
+        $payment->update([
+            'payment_status' => 'selesai',
+        ]);
+
+        return back();
+    }
+    public function updateToSelesai(Payment $payment)
+    {
+        $payment->update([
+            'payment_status' => 'selesai',
+        ]);
+
+        return back();
+    }
+    public function updateToDibatalkan(Payment $payment)
+    {
+        $payment->update([
+            'payment_status' => 'dibatalkan',
         ]);
 
         return back();
@@ -68,12 +102,13 @@ class TransactionController extends Controller
     {
         $request->validate([
             'nama_pelanggan' => 'required|string',
-            'nomor_meja' => 'nullable|string',
+            // 'nomor_meja' => 'nullable|string',
             'metode_pembayaran' => 'required|string',
             'jenis_pesanan' => 'required|string|in:takeaway,dinein',
             'items' => 'required|array',
             'items.*.id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1',
+            'items.*.note' => 'nullable|string',
         ]);
 
 
@@ -93,6 +128,7 @@ class TransactionController extends Controller
                 'kategori' => optional($product->category)->category_name ?? '-',
                 'quantity' => $item['quantity'],
                 'price' => $product->price,
+                'note' => $item['note'] ?? '',
                 'discount' => $product->discount,
                 'total_price' => $total,
             ];
@@ -103,7 +139,7 @@ class TransactionController extends Controller
         $transaction = Transaction::create([
             'nama_pelanggan' => $request->nama_pelanggan,
             'kode_transaksi' => 'TRX-' . strtoupper(Str::random(8)),
-            'nomor_meja' => $request->nomor_meja,
+            // 'nomor_meja' => $request->nomor_meja,
             'metode_pembayaran' => $request->metode_pembayaran,
             'jenis_pesanan' => $request->jenis_pesanan,
             'subtotal' => $subtotal,
@@ -116,6 +152,11 @@ class TransactionController extends Controller
             ]);
         }
 
+        Payment::create([
+            'transaction_id' => $transaction->id,
+            'payment_method' => $request->metode_pembayaran,
+        ]);
+
         return redirect()->route('dashboard.transactions')->with('success', 'Transaksi berhasil dibuat');
     }
 
@@ -125,10 +166,12 @@ class TransactionController extends Controller
     public function show()
     {
 
-        $categories = Category::with('products.category')->get();
+        $categories = Category::with(['products.category', 'products.extras'])->get();
 
         return Inertia::render('Landing/Menu', [
-            'categories' => $categories
+            'categories' => $categories,
+            'config' => Setting::latest()->first(),
+
         ]);
     }
 
@@ -179,6 +222,7 @@ class TransactionController extends Controller
             'subtotal' => $subtotal,
         ]);
 
+
         foreach ($items as $item) {
             Item::create([
                 'transaction_id' => $transaction->id,
@@ -189,39 +233,11 @@ class TransactionController extends Controller
         return redirect()->route('menues.verified', $transaction->id)->with('success', 'Pesanan berhasil dibuat');
     }
 
-    public function verified($id)
-    {
-        $transaction = Transaction::with('items')->find($id);
-
-        if (!$transaction) {
-            return redirect()->route('menues');
-        }
-
-        return Inertia::render('Landing/Verified', [
-            'transaction' => $transaction,
-        ]);
-    }
 
     public function history()
     {
         return Inertia::render('Landing/OrderHistory');
     }
 
-    public function searchOrderHistory(Request $request)
-    {
-        $search = $request->input('search');
-
-        $transaction = null;
-
-        if ($search) {
-            $transaction = Transaction::with('items')
-                ->where('kode_transaksi', $search)
-                ->first();
-        }
-
-        return Inertia::render('Landing/OrderHistory', [
-            'transaction' => $transaction,
-            'search' => $search
-        ]);
-    }
+    
 }

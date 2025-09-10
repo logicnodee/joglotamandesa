@@ -13,18 +13,22 @@ return new class extends Migration
     {
         Schema::create('items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('transaction_id')->nullable();
+            $table->uuid('transaction_id');
+            $table->uuid('product_id');
             $table->string('name');
             $table->text('image')->nullable();
             $table->string('note')->nullable();
+            $table->string('extra')->nullable();
             $table->string('kategori');
+            $table->string('type');
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->decimal('total_price', 10, 2);
             $table->tinyInteger('discount')->nullable();
             $table->foreign('transaction_id')
                             ->references('id')
-                            ->on('transactions');
+                            ->on('transactions')
+                            ->onDelete('cascade');
             $table->timestamps();
         });
     }

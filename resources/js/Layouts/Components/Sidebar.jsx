@@ -6,13 +6,12 @@ import {
     BiChevronLeft,
     BiChevronRight,
 } from "react-icons/bi";
-import { BsBoxSeam, BsDatabase } from "react-icons/bs";
+import { BsBoxSeam, BsDatabase, BsGear } from "react-icons/bs";
 import {
     PiChartBarDuotone,
     PiChartLineUp,
     PiChartPieDuotone,
     PiHandCoins,
-    PiNotePencilDuotone,
     PiUser,
 } from "react-icons/pi";
 import { Link, usePage } from "@inertiajs/react";
@@ -21,8 +20,6 @@ import { useState } from "react";
 const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
     const [openDropdowns, setOpenDropdowns] = useState({
         manajemen: false,
-        // manajemenStock: false,
-        // tambahkan sesuai kebutuhan
     });
     const toggleDropdown = (key) => {
         setOpenDropdowns((prev) => ({
@@ -37,10 +34,10 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
         <nav
             id="navbar"
             className={clsx(
-                "fixed top-5 bg-white left-5 bottom-5 py-5 rounded-xl shadow transition-all duration-700 md:flex flex-col justify-between hidden z-[49]",
+                " bg-white relative h-full py-5 shadow-xl transition-all duration-700 md:flex flex-col justify-between hidden z-[49]",
                 isSidebarClosed
-                    ? "min-w-[60px] "
-                    : "md:min-w-[200px] lg:min-w-[250px]"
+                    ? "w-max"
+                    : "w-[300px]"
             )}
         >
             <div
@@ -49,8 +46,8 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                     isSidebarClosed ? "md:px-2 lg:px-5" : "px-5"
                 )}
             >
-                <div className="flex items-center gap-3 pl-1">
-                    <img src={"/assets/logo.webp"} width={25} alt="" />
+                <div className="flex items-center gap-1 pl-1">
+                    <img src={"/assets/cinamon-logo.png"} width={50} className="rounded-full" alt="" />
                     {!isSidebarClosed && (
                         <h1
                             className={clsx(
@@ -58,6 +55,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                             )}
                         >
                             {name}
+                            <span className="block font-regular text-black text-xs">Coffee & Eatery</span>
                         </h1>
                     )}
                 </div>
@@ -72,17 +70,17 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                         <Link
                             href={route("dashboard")}
                             className={clsx(
-                                "flex items-center gap-2 transition rounded-md group",
+                                "flex items-center gap-2 transition rounded-md font-bold group hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2",
                                 url == "/dashboard" &&
-                                    "text-white font-bold bg-blue-500"
+                                    "!text-redbrown "
                             )}
                         >
                             <span className="">
                                 <PiChartPieDuotone className="w-5 h-5" />
                             </span>
                             {!isSidebarClosed && (
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm py-2">
                                     Dashboard
                                 </span>
                             )}
@@ -94,7 +92,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                         <button
                             onClick={() => toggleDropdown("manajemen")}
                             className={clsx(
-                                "flex items-center relative justify-between gap-2 transition rounded-md group w-full text-start",
+                                "flex items-center relative font-bold justify-between gap-2 transition rounded-md group w-full text-start hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2 pr-2"
                             )}
                         >
@@ -103,7 +101,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                                     <BsDatabase className="w-5 h-5" />
                                 </span>
                                 {!isSidebarClosed && (
-                                    <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                    <span className="text-sm py-2">
                                         Kelola Data
                                     </span>
                                 )}
@@ -122,11 +120,10 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                     {openDropdowns.manajemen && (
                         <div
                             className={clsx(
-                                "bg-neutral-50",
-
+                                
                                 isSidebarClosed
                                     ? "!bg-transparent flex flex-col gap-2"
-                                    : "rounded-md py-2 pl-2"
+                                    : "rounded-md pl-2"
                             )}
                         >
                             {user?.role == "admin" && (
@@ -134,19 +131,19 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                                     <Link
                                         href={"/dashboard/users"}
                                         className={clsx(
-                                            "flex items-center gap-2 transition rounded-md group",
+                                            "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                             isSidebarClosed
                                                 ? "p-2 hover:bg-base-200 hover:!text-dark"
                                                 : "pl-2",
                                             url == "/dashboard/users" &&
-                                                "text-white font-bold bg-blue-500"
+                                                "!text-redbrown "
                                         )}
                                     >
                                         <span className="">
                                             <PiUser className="w-5 h-5" />
                                         </span>
                                         {!isSidebarClosed && (
-                                            <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                            <span className="text-sm py-2">
                                                 Pengguna
                                             </span>
                                         )}
@@ -157,19 +154,19 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                                 <Link
                                     href={"/dashboard/categories"}
                                     className={clsx(
-                                        "flex items-center gap-2 transition rounded-md group",
+                                        "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                         isSidebarClosed
                                             ? "p-2 hover:bg-base-200 hover:!text-dark"
                                             : "pl-2",
                                         url == "/dashboard/categories" &&
-                                            "text-white font-bold bg-blue-500"
+                                            "!text-redbrown "
                                     )}
                                 >
                                     <span className="">
                                         <BiCategoryAlt className="w-5 h-5" />
                                     </span>
                                     {!isSidebarClosed && (
-                                        <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                        <span className="text-sm py-2">
                                             Kategori Produk
                                         </span>
                                     )}
@@ -179,19 +176,19 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                                 <Link
                                     href={"/dashboard/products"}
                                     className={clsx(
-                                        "flex items-center gap-2 transition rounded-md group",
+                                        "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                         isSidebarClosed
                                             ? "p-2 hover:bg-base-200 hover:!text-dark"
                                             : "pl-2",
                                         url == "/dashboard/products" &&
-                                            "text-white font-bold bg-blue-500"
+                                            "!text-redbrown "
                                     )}
                                 >
                                     <span className="">
                                         <BsBoxSeam className="w-5 h-5" />
                                     </span>
                                     {!isSidebarClosed && (
-                                        <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                        <span className="text-sm py-2">
                                             Produk
                                         </span>
                                     )}
@@ -201,42 +198,42 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                     )}
 
                     {/* link to transaction */}
-                    <li>
+                    {/* <li>
                         <Link
                             href={route("dashboard.transactions.add")}
                             className={clsx(
-                                "flex items-center gap-2 transition rounded-md group",
+                                "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2",
                                 url == "/dashboard/transactions/create" &&
-                                    "text-white font-bold bg-blue-500"
+                                    "!text-redbrown "
                             )}
                         >
                             <span className="">
                                 <PiNotePencilDuotone className="w-5 h-5" />
                             </span>
                             {!isSidebarClosed && (
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm py-2">
                                     Transaksi Baru
                                 </span>
                             )}
                         </Link>
-                    </li>
+                    </li> */}
                     <li>
                         <Link
                             href={route("dashboard.transactions")}
                             className={clsx(
-                                "flex items-center gap-2 transition rounded-md group",
+                                "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2",
                                 url == "/dashboard/transactions" &&
-                                    "text-white font-bold bg-blue-500"
+                                    "!text-redbrown "
                             )}
                         >
                             <span className="">
                                 <PiHandCoins className="w-5 h-5" />
                             </span>
                             {!isSidebarClosed && (
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
-                                    Data Transaksi
+                                <span className="text-sm py-2">
+                                    Transaksi
                                 </span>
                             )}
                         </Link>
@@ -247,17 +244,17 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                         <Link
                             href={route("dashboard.reviews.transaction")}
                             className={clsx(
-                                "flex items-center gap-2 transition rounded-md group",
+                                "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2",
                                 url == "/dashboard/review/transactions" &&
-                                    "text-white font-bold bg-blue-500"
+                                    "!text-redbrown "
                             )}
                         >
                             <span className="">
                                 <PiChartBarDuotone className="w-5 h-5" />
                             </span>
                             {!isSidebarClosed && (
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm py-2">
                                     Laporan Penjualan
                                 </span>
                             )}
@@ -267,54 +264,38 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                         <Link
                             href={route("dashboard.reviews.product")}
                             className={clsx(
-                                "flex items-center gap-2 transition rounded-md group",
+                                "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
                                 isSidebarClosed ? "p-2" : "pl-2",
                                 url == "/dashboard/review/products" &&
-                                    "text-white font-bold bg-blue-500"
+                                    "!text-redbrown "
                             )}
                         >
                             <span className="">
                                 <PiChartLineUp className="w-5 h-5" />
                             </span>
                             {!isSidebarClosed && (
-                                <span className="text-sm tracking-wide text-text pl-3 p-2 w-full rounded-md">
+                                <span className="text-sm py-2">
                                     Review Produk
                                 </span>
                             )}
                         </Link>
                     </li>
-                </ul>
-            </div>
-
-            <div className="">
-                <ul
-                    className={clsx(
-                        "mt-10 flex flex-col gap-2",
-                        isSidebarClosed ? "items-center" : "px-5"
-                    )}
-                >
                     <li>
                         <Link
-                            href={route("profile.edit")}
-                            className="flex items-center gap-2 transition rounded-md group w-full"
+                            href={route("dashboard.settings")}
+                            className={clsx(
+                                "flex items-center gap-2 transition rounded-md group font-bold hover:text-redbrown",
+                                isSidebarClosed ? "p-2" : "pl-2",
+                                url == "/dashboard/setting" &&
+                                    "!text-redbrown "
+                            )}
                         >
-                            <div className="rounded-full bg-white flex items-center justify-center overflow-hidden ring-2 ring-white shadow">
-                                <img
-                                    src={
-                                        "https://cdn.jsdelivr.net/gh/alohe/avatars/png/vibrent_24.png"
-                                    }
-                                    className="object-cover"
-                                    width={40}
-                                    alt=""
-                                />
-                            </div>
-                            {!isSidebarClosed && user && (
-                                <span
-                                    className={clsx(
-                                        "text-sm capitalize tracking-wide text-text pl-5 group-hover:bg-base-200 group-hover:text-primary text-start p-2 w-full rounded-md transition"
-                                    )}
-                                >
-                                    {user.username}
+                            <span className="">
+                                <BsGear className="w-5 h-5" />
+                            </span>
+                            {!isSidebarClosed && (
+                                <span className="text-sm py-2">
+                                    Setting
                                 </span>
                             )}
                         </Link>
@@ -322,11 +303,12 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                 </ul>
             </div>
 
+
             <div className="absolute top-3 -right-4 ">
                 <button
                     id="closeSidebar"
                     onClick={toggleSidebar}
-                    className=" bg-white p-1 rounded-xl shadow"
+                    className=" bg-redbrown text-white p-1 rounded-full shadow-xl"
                 >
                     {isSidebarClosed ? (
                         <BiChevronRight className="w-5 h-5" />

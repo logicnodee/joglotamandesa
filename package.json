@@ -22,13 +22,25 @@
         "vite": "^6.2.4"
     },
     "dependencies": {
+        "@heroicons/react": "^2.2.0",
+        "@pusher/push-notifications-web": "^1.1.0",
+        "@radix-ui/themes": "^3.2.1",
         "chart.js": "^4.4.9",
         "clsx": "^2.1.1",
+        "dayjs": "^1.11.13",
         "framer-motion": "^12.15.0",
         "idb": "^8.0.3",
+        "jspdf": "^3.0.2",
+        "jspdf-autotable": "^5.0.2",
+        "laravel-echo": "^2.1.6",
+        "lodash.debounce": "^4.0.8",
+        "lucide-react": "^0.542.0",
+        "pusher-js": "^8.4.0",
         "react-chartjs-2": "^5.3.0",
+        "react-hot-toast": "^2.6.0",
         "react-icons": "^5.5.0",
         "react-router-dom": "^7.6.1",
+        "react-to-print": "^3.1.1",
         "sweetalert2": "^11.22.0",
         "zustand": "^5.0.5"
     }

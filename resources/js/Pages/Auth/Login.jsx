@@ -1,4 +1,5 @@
 import { Head, useForm } from "@inertiajs/react";
+import { KeyIcon, User2Icon } from "lucide-react";
 import { BiChevronRight } from "react-icons/bi";
 
 export default function Login({ status }) {
@@ -25,24 +26,52 @@ export default function Login({ status }) {
                 </div>
             )}
 
-            <div className="w-full h-screen overflow-hidden bg-white grid lg:grid-cols-2">
-                <div className="bg-white py-20 px-8 lg:px-28 rounded-lg shadow-lg">
-                    <div className="mt-10">
-                        <h1 className="text-3xl font-bold text-black">
-                            Login{" "}
-                            <span className="block lg:text-xs text-sm font-normal ">
-                                Please login to continue
+            <div className="w-full h-screen overflow-hidden bg-white flex gap-4 p-4 relative">
+                <div className="md:h-[95vh] md:w-1/3 inset-0 overflow-hidden md:rounded-xl absolute z-20 md:relative">
+                    <img
+                        src="/assets/landing/7.webp"
+                        className="w-full h-full object-cover"
+                        alt=""
+                    />
+                    <div className="absolute inset-0 md:bg-black/20 bg-black/50 p-8 flex flex-col justify-between">
+                        <div className="flex items-center gap-3">
+                            <img
+                                src="/assets/cinamon-logo.png"
+                                width={50}
+                                className="border rounded-full border-redbrown"
+                                alt=""
+                            />
+                            <div>
+                                <h1 className="text-xl font-bold text-white">
+                                    Cinnamon{" "}
+                                    <span className="block text-xs font-regular text-white">
+                                        Coffee & Eatery
+                                    </span>
+                                </h1>
+                            </div>
+                        </div>
+                        <div className="text-sm font-bold text-white self-center md:self-start">
+                            Copyright @2025, Cinnamon
+                        </div>
+                    </div>
+                </div>
+                <div className="py-20 px-8 md:px-32 md:h-[95vh] w-full rounded-xl md:bg-gray-100 md:w-2/3 relative z-30">
+                    <div className="lg:mt-10 mt-10 md:mt-0 flex flex-col items-center">
+                        <h1 className="text-4xl font-bold md:text-black text-white text-center">
+                            Welcome!
+                            <span className="block text-base font-regular ">
+                                Harap masuk untuk melanjutkan
                             </span>
                         </h1>
 
-                        <form onSubmit={submit} className="mt-10 space-y-5">
-                            <div className="">
+                        <form onSubmit={submit} className="mt-10 space-y-5 w-full">
+                            <div className="flex items-center gap-2 w-full">
                                 <label
                                     htmlFor="username"
                                     value="Username"
-                                    className="text-sm font-normal  text-black"
+                                    className="text-sm font-bold text-white md:text-black"
                                 >
-                                    Please enter your username
+                                    <User2Icon />
                                 </label>
                                 <input
                                     type="text"
@@ -50,74 +79,64 @@ export default function Login({ status }) {
                                     name="username"
                                     value={data.username}
                                     autoComplete="off"
+                                    placeholder="Nama pengguna"
+                                    autoFocus
                                     isFocused={true}
                                     onChange={(e) =>
                                         setData("username", e.target.value)
                                     }
                                     required
-                                    className="w-full mt-2 p-3 border border-base-200 bg-white text-sm font-normal text-black "
+                                    className="w-full p-3 bg-white rounded-xl shadow-sm text-sm font-normal text-black "
                                 />
                             </div>
-                            <div className="">
+                            <div className="flex items-center gap-2 w-full">
                                 <label
                                     htmlFor="password"
                                     value="Password"
-                                    className="text-sm font-normal  text-black"
+                                    className="text-sm font-normal text-white md:text-black"
                                 >
-                                    Password
+                                    <KeyIcon />
                                 </label>
                                 <input
                                     type="password"
                                     id="password"
                                     name="password"
+                                    placeholder="kata sandi"
                                     value={data.password}
                                     autoComplete="current-password"
                                     onChange={(e) =>
                                         setData("password", e.target.value)
                                     }
                                     required
-                                    className="w-full mt-2 p-3 border border-base-200 bg-white text-sm font-normal text-black "
+                                    className="w-full p-3 rounded-xl shadow-sm bg-white text-sm font-normal text-black "
                                 />
                             </div>
-                            
+
                             {errors.username && (
-                                <p className="text-red-500 mt-4 text-sm font-normal">
+                                <p className="text-white md:text-black mt-4 text-sm font-normal">
                                     {errors.username}
                                 </p>
                             )}
                             {errors.password && (
-                                <p className="text-red-500 mt-4 text-sm font-normal">
+                                <p className="text-white md:text-black mt-4 text-sm font-normal">
                                     {errors.password}
                                 </p>
                             )}
 
-                            <div className="flex flex-col items-end text-end">
+                            <div className="w-full">
                                 <button
                                     type="submit"
-                                     disabled={processing}
-                                    className="bg-black text-white px-5 py-3 lg:text-xs text-sm font-bold  flex items-center gap-2 w-max mb-3 hover:text-black hover:bg-white transition"
+                                    disabled={processing}
+                                    className="bg-black shadow-sm text-white rounded-xl text-center px-5 py-3 text-sm font-bold w-full mb-3 hover:text-black hover:bg-white transition"
                                 >
-                                    {processing ? "loading.." : "Login"}{" "}
-                                    <BiChevronRight />
+                                    {processing ? "loading.." : "Masuk"}{" "}
                                 </button>
                             </div>
                         </form>
-                        <div className="mt-20 text-center">
-                            <p className="lg:text-xs text-sm  font-normal  text-black/50">
-                                Copyright @ 2025 Nexiro. All Right Reserved.
-                            </p>
-                        </div>
+                        
                     </div>
                 </div>
-                <div className="h-full overflow-hidden lg:inline hidden">
-                    <img
-                        src="https://images.unsplash.com/photo-1556742031-c6961e8560b0?q=80&w=1528&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                        className="w-full h-full object-cover"
-                        alt=""
-                    />
-                </div>
             </div>
-
         </>
     );
 }

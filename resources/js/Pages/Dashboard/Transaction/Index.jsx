@@ -1,12 +1,18 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BiPrinter, BiSearch } from "react-icons/bi";
+import { useMemo, useState } from "react";
+import { BiCheckDouble, BiPrinter, BiSearch, BiX } from "react-icons/bi";
 import { PiHandWithdraw, PiPencilDuotone, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
-import Swal from "sweetalert2";
-const Index = ({ auth, transactions, today_date }) => {
+import dayjs from "dayjs";
+
+import relativeTime from "dayjs/plugin/relativeTime";
+import "dayjs/locale/id";
+import { BsClock } from "react-icons/bs";
+dayjs.extend(relativeTime);
+dayjs.locale("id");
+const Index = ({ auth, payments, today_date }) => {
     const [search, setSearch] = useState("");
     const [perPage, setPerPage] = useState(10);
     const [currentPage, setCurrentPage] = useState(1);
@@ -20,29 +26,32 @@ const Index = ({ auth, transactions, today_date }) => {
     };
 
     // fitur pencarian client side
-    const filteredTransactions = useMemo(() => {
-        return transactions.filter((transaction) =>
-            [transaction.nama_pelanggan, transaction.kode_transaksi]
+    const filteredPayments = useMemo(() => {
+        return payments.filter((payment) =>
+            [
+                payment.transaction.nama_pelanggan,
+                payment.transaction.kode_transaksi,
+            ]
                 .join(" ")
                 .toLowerCase()
                 .includes(search.toLowerCase())
         );
-    }, [search, transactions]);
+    }, [search, payments]);
 
     // fitur pagination
 
-    const paginatedTransactions = useMemo(() => {
+    const paginatedPayments = useMemo(() => {
         const start = (currentPage - 1) * perPage;
-        return filteredTransactions.slice(start, start + perPage);
-    }, [filteredTransactions, currentPage, perPage]);
+        return filteredPayments.slice(start, start + perPage);
+    }, [filteredPayments, currentPage, perPage]);
 
-    const totalPages = Math.ceil(filteredTransactions.length / perPage);
+    const totalPages = Math.ceil(filteredPayments.length / perPage);
 
-    const handleUpdateTransaction = (e, transactionId) => {
+    const handleUpdateTransaction = (e, paymentId) => {
         e.preventDefault();
 
         router.post(
-            route("dashboard.transactions.update", transactionId),
+            route("dashboard.transactions.update.process", paymentId),
             {},
             {
                 preserveScroll: true,
@@ -53,32 +62,44 @@ const Index = ({ auth, transactions, today_date }) => {
     // modal dan cetak nota
 
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedTransaction, setSelectedTransaction] = useState(null);
+    const [selectedPayment, setSelectedPayment] = useState(null);
 
-    const openModal = (transaction) => {
-        setSelectedTransaction(transaction);
+    const openModal = (payment) => {
+        setSelectedPayment(payment);
         setIsModalOpen(true);
     };
 
     const closeModal = () => {
         setIsModalOpen(false);
-        setSelectedTransaction(null);
+        setSelectedPayment(null);
     };
 
-    const printTransaction = (transaction) => {
-        const itemsHtml = transaction.items
+    const printPayment = (payment) => {
+        const itemsHtml = payment.transaction.items
             .map(
                 (item) => `
-        <div style="display: flex; justify-content: space-between; font-size: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items:center; font-size: 12px; margin-bottom: 7px;">
           <div>
-            <div>${item.name}</div>
-            <div style="font-size: 9px; color: #555;">
-              ${item.quantity} x ${formatRupiah(item.price)} ${
-                    item.discount ? `- ${item.discount}%` : ""
-                }
+            <div style="text-transform: capitalize;">
+                <span class="bold">
+                    ${item.name} <span style="text-transform: lowercase;">x</span> ${item.quantity}
+                </span>
+                <span class="block">
+    ${item.note && item.extra 
+        ? `${item.note}, ${item.extra}` 
+        : item.note 
+            ? item.note 
+            : item.extra 
+                ? item.extra 
+                : ""}
+</span>
+
             </div>
           </div>
-          <div>${formatRupiah(item.total_price)}</div>
+          <div style="text-align: right; white-space: nowrap;">
+            
+            <span>${formatRupiah(item.total_price)}</span>
+          </div>
         </div>
       `
             )
@@ -88,74 +109,191 @@ const Index = ({ auth, transactions, today_date }) => {
     <html>
       <head>
         <style>
-          @page { size: 58mm auto; margin: 0; }
-          body { font-family: monospace; margin: 0; padding: 8px; font-size: 10px; }
+          body { font-family: Inter; padding-top: 30px; padding-bottom: 30px; padding-left: 3px; padding-right: 3px; font-size: 12px; width: 220px; }
           .text-center { text-align: center; }
           .bold { font-weight: bold; }
           .divider { border-top: 1px dashed #000; margin: 4px 0; }
+          .block {display: block;}
+          .capitalize {text-transform: capitalize;}
         </style>
       </head>
       <body>
-        <div class="text-center bold">Coffee</div>
-        <div class="text-center">${new Date(
-            transaction.updated_at
-        ).toLocaleString()}</div>
+        <div class="text-center bold" style="font-size: 24px;">Cinnamon</div>
+        
+        <div class="text-center" style="font-size: 12px; margin-bottom: 20px;">Coffee & Eatery</div>
+        <div class="text-center bold" style="font-size: 14px; margin-bottom: 10px;">${
+            payment.transaction.jenis_pesanan == "dinein"
+                ? "Dine in"
+                : "Take away"
+        } / Table ${payment.transaction.nomor_meja}</div>
         <div class="divider"></div>
-        <div>
-          <div style="text-transform: uppercase;">Kode: ${transaction.kode_transaksi}</div>
-          <div style="text-transform: uppercase;">Meja: ${transaction.nomor_meja}</div>
-          <div style="text-transform: capitalize;">Pelanggan: ${transaction.nama_pelanggan}</div>
-          <div style="text-transform: capitalize;">Metode: ${transaction.metode_pembayaran}</div>
-          <div>Jenis: ${transaction.jenis_pesanan == 'dinein' ? 'Dine in' : 'Take away'}</div>
+        <div style="display: flex; justify-content: space-between; align-items:center; font-size: 12px; margin-top: 5px; margin-bottom: 10px;">
+            <div>
+                <span>Tanggal</span>
+                <span class="bold block">${dayjs(payment.created_at).format(
+                    "DD MMM YYYY"
+                )}</span>
+            </div>
+            <div style="text-align: right;">
+                <span>Kasir</span>
+                <span class="bold block capitalize">${auth.user.name}</span>
+            </div>
         </div>
+        <div style="display: flex; justify-content: space-between; align-items:start; font-size: 12px; margin-bottom: 10px;">
+            <div style="white-space: nowrap;">
+                <span>ID Trx</span>
+                <span class="bold block">${
+                    payment.transaction.kode_transaksi
+                }</span>
+            </div>
+            <div style="text-align: right;">
+                <span>Customer</span>
+                <span class="bold block capitalize">${
+                    payment.transaction.nama_pelanggan
+                }</span>
+            </div>
+        </div>
+        
         <div class="divider"></div>
         ${itemsHtml}
         <div class="divider"></div>
-        <div style="display: flex; justify-content: space-between;" class="bold">
-          <span>Subtotal:</span>
-          <span>${formatRupiah(transaction.subtotal)}</span>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Subtotal</span>
+          <span>${formatRupiah(payment.transaction.subtotal)}</span>
         </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Biaya Layanan</span>
+          <span>${formatRupiah(payment.transaction.fee)}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Pajak (${Number(payment.transaction.persentase_pajak)}%)</span>
+          <span>${formatRupiah(payment.transaction.tax)}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top:5px;" class="bold">
+          <span>Total</span>
+          <span>${formatRupiah(payment.transaction.total_pembayaran)}</span>
+        </div>
+        <div class="divider"></div>
+
         <div class="text-center" style="margin-top: 8px;">Terima kasih!</div>
       </body>
     </html>
   `;
 
-        const printWindow = window.open("", "_blank");
+        const printWindow = window.open("", "printStruk");
+        printWindow.document.open();
         printWindow.document.write(notaHtml);
         printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-        printWindow.close();
+
+        printWindow.onload = () => {
+            printWindow.focus();
+            printWindow.print();
+        };
+    };
+
+
+const printKitchenPayment = (payment) => {
+    // Format tanggal sesuai permintaan
+    const formattedDate = dayjs(payment.created_at).format("DD/MM/YY - HH:mm");
+
+    // Hanya ambil items dengan type == "food"
+    const itemsHtml = payment.transaction.items
+        .filter((item) => item.type === "food")
+        .map(
+            (item) => `
+        <div style="font-size: 16px; margin-bottom: 7px;">
+          <div style="text-transform: capitalize;">
+                <span class="bold">
+                   ${item.quantity} <span style="text-transform: lowercase;">x</span> ${item.name}
+                </span>
+                <span class="block" style="font-style: italic;">
+                    ${item.extra ? `*** ${item.extra}` : ""}
+                </span>
+            </div>
+        </div>
+      `
+        )
+        .join("");
+
+    const notaHtml = `
+    <html>
+      <head>
+        <style>
+          body { font-family: Inter; padding-top: 30px; padding-bottom: 30px; padding-left: 3px; padding-right: 3px; font-size: 12px; width: 220px; }
+          .text-center { text-align: center; }
+          .bold { font-weight: bold; }
+          .divider { border-top: 1px dashed #000; margin: 4px 0; }
+          .block { display: block; }
+          .capitalize { text-transform: capitalize; }
+        </style>
+      </head>
+      <body>
+        <div class="text-center bold" style="font-size: 20px;">#${
+            payment.transaction.kode_transaksi
+        }</div>
+        <div class="text-center bold" style="font-size: 20px; margin-top:10px; margin-bottom: 10px;">Table ${
+            payment.transaction.nomor_meja
+        }</div>
+        
+        <div style="display: flex; justify-content: space-between;">
+            <div style="white-space: nowrap;">
+                <span class="block">${formattedDate}</span>
+                <span class="block">Kitchen</span>
+            </div>
+            <div style="text-align: right;">
+                <span>Customer</span>
+                <span class="bold block capitalize">${
+                    payment.transaction.nama_pelanggan
+                }</span>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="text-center bold" style="font-size: 18px;">
+            ${
+                payment.transaction.jenis_pesanan === "dinein"
+                    ? "Dine in"
+                    : "Take away"
+            }
+        </div>
+        
+        <div class="divider"></div>
+        ${itemsHtml}
+        <div class="divider"></div>
+        
+      </body>
+    </html>
+  `;
+
+
+        const printWindow = window.open("", "printStruk");
+        printWindow.document.open();
+        printWindow.document.write(notaHtml);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+            printWindow.focus();
+            printWindow.print();
+        };
     };
 
     return (
         <AuthenticatedLayout user={auth.user}>
             <Head title="Transactions" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
-                <div className="md:flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-black">
-                        Transaksi Pembelian
-                        <span className="block text-xs font-normal text-black">{today_date}</span>
-                    </h1>
-                    <span className="md:text-sm text-xs font-normal text-black/70">
-                        Dashboard &gt;{" "}
-                        <span className="font-medium text-black">
-                            Transactions
-                        </span>
-                    </span>
-                </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden bg-white">
-                    <div className="flex items-center justify-between p-4">
-                        <h1 className="text-xl font-medium text-black">Data</h1>
-                        <Link
-                            href={route("dashboard.transactions.add")}
-                            className="primary-button-sm"
-                        >
-                            Buat baru
-                        </Link>
+            <div className="w-full pb-32">
+                <div className="w-full h-full rounded-xl mt-5 overflow-hidden bg-white shadow-xl">
+                    <div className="md:flex items-center justify-between p-5">
+                        <h1 className="text-xl font-bold text-black">
+                            Transaksi Pembelian
+                            <span className="block text-xs font-normal text-black">
+                                {today_date}
+                            </span>
+                        </h1>
                     </div>
-                    <div className="w-full h-full border-y">
+                    <hr />
+                    <div className="w-full h-full">
                         {/* Heading */}
                         <div className="flex md:flex-row flex-col md:items-center md:justify-between p-5 ">
                             <div className="flex items-center gap-3 md:mb-0 mb-2">
@@ -179,7 +317,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                 </span>
                             </div>
                             <div className="flex md:flex-row flex-col md:items-center gap-3">
-                                <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                <form className="flex items-center gap-2">
                                     <label htmlFor="search">
                                         <BiSearch width={8} height={8} />
                                     </label>
@@ -190,7 +328,7 @@ const Index = ({ auth, transactions, today_date }) => {
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        className="py-1.5 text-sm w-full font-normal bg-transparent text-black outline-none"
+                                        className="py-1.5 bg-transparent border px-3 rounded-xl text-sm w-full font-normal text-black outline-none"
                                         placeholder="Search.."
                                         autoComplete="off"
                                     />
@@ -198,147 +336,140 @@ const Index = ({ auth, transactions, today_date }) => {
                             </div>
                         </div>
 
-                        <div className="w-full overflow-x-auto">
+                        <div className="w-full overflow-x-auto px-5">
                             {/* table */}
                             <table className="w-full overflow-x-auto">
                                 <tr className="">
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className=" text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         #
                                     </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className=" text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Customer
                                     </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Nomor Meja
-                                    </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Jenis Order
-                                    </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Subtotal
-                                    </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Metode Pembayaran
-                                    </th>
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+
+                                    <th className=" text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
                                         Status
                                     </th>
 
-                                    <th className="border border-neutral-100 text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
-                                        Action
+                                    <th className=" text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                        Aksi
+                                    </th>
+                                    <th className=" text-nowrap py-3 text-start px-3 text-sm font-medium text-black">
+                                        Lainnya
                                     </th>
                                 </tr>
-                                {paginatedTransactions?.map(
-                                    (transaction, i) => (
-                                        <tr key={i} className="">
-                                            <td className=" capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {(currentPage - 1) * perPage +
-                                                    i +
-                                                    1}
-                                            </td>
+                                {paginatedPayments?.map((payment, i) => (
+                                    <tr key={i} className="border-b">
+                                        <td className=" capitalize py-3 text-start px-3 text-sm font-normal text-black">
+                                            {(currentPage - 1) * perPage +
+                                                i +
+                                                1}
+                                        </td>
 
-                                            <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.nama_pelanggan}
-                                            </td>
-                                            <td className=" text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.nomor_meja}
-                                            </td>
-                                            <td className="py-3 text-start border-b px-3 text-sm font-normal text-black">
-                                                {transaction.jenis_pesanan ==
-                                                "takeaway" ? (
-                                                    <span>Take away</span>
-                                                ) : (
-                                                    <span>Dine in</span>
+                                        <td className=" text-nowrap capitalize py-3 text-start px-3 text-sm font-bold text-black">
+                                            {payment.transaction.nama_pelanggan}
+                                            <span className="block font-regular">
+                                                {dayjs(
+                                                    payment.created_at
+                                                ).fromNow()}
+                                            </span>
+                                        </td>
+
+                                        <td className="py-3 text-start px-3 text-xs font-bold text-nowrap capitalize">
+                                            <span
+                                                className={clsx(
+                                                    "flex items-center gap-1"
                                                 )}
-                                            </td>
+                                            >
+                                                {payment.payment_status ==
+                                                "paid" ? (
+                                                    <span className="w-4 h-4 rounded-full bg-blue-700 flex items-center justify-center">
+                                                        <BsClock className="text-white" />
+                                                    </span>
+                                                ) : (
+                                                    <span className="w-4 h-4 rounded-full bg-green-700 flex items-center justify-center">
+                                                        <BiCheckDouble className="text-white" />
+                                                    </span>
+                                                )}
+                                                {payment.payment_status}
+                                            </span>
+                                        </td>
 
-                                            <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                <span className="px-2 py-1 rounded-md bg-green-50 text-green-700 font-medium">
-                                                    {formatRupiah(
-                                                        transaction.subtotal
-                                                    )}
-                                                </span>
-                                            </td>
-                                            <td className="text-nowrap capitalize py-3 border-b text-start px-3 text-sm font-normal text-black">
-                                                {transaction.metode_pembayaran}
-                                            </td>
-
-                                            <td className="py-3 text-start border-b px-3 text-xs font-medium  text-nowrap capitalize">
-                                                <span
+                                        <td className="text-start px-3 text-sm font-normal text-black">
+                                            <div className="relative flex flex-nowrap items-center shrink-0 gap-2 py-2">
+                                                <button
+                                                    onClick={(e) =>
+                                                        handleUpdateTransaction(
+                                                            e,
+                                                            payment.id,
+                                                            payment.payment_status
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        payment.payment_status !=
+                                                        "paid"
+                                                    }
                                                     className={clsx(
-                                                        "px-2 py-1 rounded-md block text-center",
-                                                        transaction.status ==
-                                                            "belum dibayar"
-                                                            ? "bg-yellow-100 text-orange-600"
-                                                            : "bg-blue-50 text-blue-700"
+                                                        "bg-indigo-700 text-white px-3 py-2 rounded-xl flex flex-nowrap items-center gap-1",
+                                                        payment.payment_status !=
+                                                            "paid"
+                                                            ? "!bg-neutral-100"
+                                                            : "hover:bg-indigo-50 hover:text-indigo-700 transition"
                                                     )}
                                                 >
-                                                    {transaction.status}
-                                                </span>
-                                            </td>
+                                                    <span className="text-xs text-nowrap font-medium">
+                                                        Proses Pesanan
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td className="text-start px-3 text-sm font-normal text-black">
+                                            <div className="relative flex flex-nowrap items-center shrink-0 gap-2 py-2">
+                                                <button
+                                                    onClick={() =>
+                                                        openModal(payment)
+                                                    }
+                                                    className="text-xs font-bold text-white bg-redbrown px-5 py-2 rounded-xl flex shrink-0 items-center gap-1"
+                                                >
+                                                    <PiPencilDuotone
+                                                        width={8}
+                                                        height={8}
+                                                    />{" "}
+                                                    <span className="text-xs font-medium">
+                                                        Lihat
+                                                    </span>
+                                                </button>
 
-                                            <td className="text-start px-3 border-b text-sm font-normal text-black">
-                                                <div className="relative flex flex-nowrap items-center shrink-0 justify-end gap-2 py-2">
-                                                    {transaction.status ==
-                                                        "belum dibayar" && (
-                                                        <button
-                                                            onClick={(e) =>
-                                                                handleUpdateTransaction(
-                                                                    e,
-                                                                    transaction.id,
-                                                                    transaction.status
-                                                                )
-                                                            }
-                                                            className="yellow-button-sm flex flex-nowrap items-center gap-1"
-                                                        >
-                                                            <PiHandWithdraw
-                                                                width={8}
-                                                                height={8}
-                                                            />{" "}
-                                                            <span className="text-xs text-nowrap font-medium">
-                                                                Terima
-                                                                Pembayaran
-                                                            </span>
-                                                        </button>
-                                                    )}
+                                                <button
+                                                    onClick={() =>
+                                                        printPayment(payment)
+                                                    }
+                                                    className="text-xs font-medium text-red-500 border border-red-500 rounded-xl px-5 py-2 md:order-1 order-2 hover:bg-red-500 hover:text-white transition shrink-0 flex items-center gap-1"
+                                                >
+                                                    <BiPrinter
+                                                        width={8}
+                                                        height={8}
+                                                    />{" "}
+                                                    <span className="text-xs font-medium">
+                                                        Cetak Struk Kasir
+                                                    </span>
+                                                </button>
+                                                {payment.transaction.items.some((item) => item.type === "food") && (
+    <button
+        onClick={() => printKitchenPayment(payment)}
+        className="text-xs font-medium text-indigo-500 border border-indigo-500 rounded-xl px-5 py-2 md:order-1 order-2 hover:bg-indigo-500 hover:text-white transition shrink-0 flex items-center gap-1"
+    >
+        <BiPrinter width={8} height={8} />
+        <span className="text-xs font-medium">
+            Cetak Dapur
+        </span>
+    </button>
+)}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openModal(
-                                                                transaction
-                                                            )
-                                                        }
-                                                        className="primary-button-sm flex shrink-0 items-center gap-1"
-                                                    >
-                                                        <PiPencilDuotone
-                                                            width={8}
-                                                            height={8}
-                                                        />{" "}
-                                                        <span className="text-xs font-medium">
-                                                            Lihat
-                                                        </span>
-                                                    </button>
-                                                    <button
-                                                        onClick={() =>
-                                                            printTransaction(
-                                                                transaction
-                                                            )
-                                                        }
-                                                        className="danger-button-sm shrink-0 flex items-center gap-1"
-                                                    >
-                                                        <BiPrinter
-                                                            width={8}
-                                                            height={8}
-                                                        />{" "}
-                                                        <span className="text-xs font-medium">
-                                                            Cetak
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )
-                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
                             </table>
                         </div>
 
@@ -367,16 +498,95 @@ const Index = ({ auth, transactions, today_date }) => {
             </div>
 
             <AnimatePresence>
-                {isModalOpen && selectedTransaction && (
+                {isModalOpen && selectedPayment && (
                     <motion.div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 md:pr-10"
+                        className="fixed inset-0 px-3 md:px-0 pb-32 md:pb-0 z-50 overflow-y-auto md:overflow-hidden  grid grid-cols-1 md:flex md:flex-row flex-col items-start pt-10 gap-2 justify-center bg-black/40 md:pr-10"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         onClick={closeModal}
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="bg-white rounded-2xl shadow-xl p-6 relative overflow-y-auto max-h-[90vh]"
+                            className="bg-white rounded-2xl shadow-xl p-6 relative md:overflow-y-auto md:max-h-[90vh]"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            onClick={(e) => e.stopPropagation()}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                        >
+                            <h2 className="text-sm font-bold mb-4">
+                                Detail Transaksi
+                            </h2>
+
+                            {/* Informasi Transaksi */}
+                            <div className="text-sm mb-6">
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">
+                                        Customer
+                                    </span>
+                                    <span className="">
+                                        {
+                                            selectedPayment.transaction
+                                                .nama_pelanggan
+                                        }
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">
+                                        Nomor Meja
+                                    </span>
+                                    <span className="">
+                                        {selectedPayment.transaction.nomor_meja}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">
+                                        Kode Transaksi
+                                    </span>
+                                    <span className="uppercase">
+                                        {
+                                            selectedPayment.transaction
+                                                .kode_transaksi
+                                        }
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">
+                                        Metode Pembayaran
+                                    </span>
+                                    <span className="capitalize">
+                                        {selectedPayment.payment_method}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">
+                                        Jenis Pesanan
+                                    </span>
+                                    <span className="">
+                                        {selectedPayment.transaction
+                                            .jenis_pesanan == "dinein"
+                                            ? "Dine in"
+                                            : "Take away"}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between mb-2 md:gap-10">
+                                    <span className="font-medium">Status</span>
+                                    <span
+                                        className={clsx(
+                                            "capitalize px-2 py-1 rounded-md text-sm font-medium",
+                                            selectedPayment.payment_status ==
+                                                "paid"
+                                                ? "bg-blue-50 text-blue-700"
+                                                : "bg-green-50 text-green-700"
+                                        )}
+                                    >
+                                        {selectedPayment.payment_status}
+                                    </span>
+                                </div>
+                            </div>
+                        </motion.div>
+                        <motion.div
+                            className="bg-white rounded-2xl shadow-xl py-6 pl-6 pr-6 relative md:overflow-y-auto md:max-h-[90vh]"
                             initial={{ scale: 0.9, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
                             animate={{ scale: 1, opacity: 1 }}
@@ -390,127 +600,121 @@ const Index = ({ auth, transactions, today_date }) => {
                                 <PiX className="w-5 h-5" />
                             </button>
 
-                            <h2 className="text-xl font-semibold mb-4">
-                                Detail Transaksi
-                            </h2>
-
-                            {/* Informasi Transaksi */}
-                            <div className="text-sm mb-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">
-                                        Customer
-                                    </span>
-                                    <span className="">
-                                        {selectedTransaction.nama_pelanggan}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">
-                                        Kode Transaksi
-                                    </span>
-                                    <span className="uppercase">
-                                        {selectedTransaction.kode_transaksi}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">
-                                        Nomor Meja
-                                    </span>
-                                    <span className="uppercase">
-                                        {selectedTransaction.nomor_meja}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">
-                                        Metode Pembayaran
-                                    </span>
-                                    <span className="capitalize">
-                                        {selectedTransaction.metode_pembayaran}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">
-                                        Jenis Pesanan
-                                    </span>
-                                    <span className="">
-                                        {selectedTransaction.jenis_pesanan ==
-                                        "dinein"
-                                            ? "Dine in"
-                                            : "Take away"}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium">Status</span>
-                                    <span
-                                        className={clsx(
-                                            "capitalize px-2 py-1 rounded-md text-sm font-medium",
-                                            selectedTransaction.status ==
-                                                "sudah dibayar"
-                                                ? "bg-blue-50 text-blue-700"
-                                                : "bg-orange-50 text-orange-700"
-                                        )}
-                                    >
-                                        {selectedTransaction.status}
-                                    </span>
-                                </div>
-                            </div>
-                            <hr />
-                            {/* Daftar Item */}
-                            <h3 className="text-md font-semibold mb-2 mt-2">
+                            <h3 className="text-sm font-semibold mb-5">
                                 Item Pembelian
                             </h3>
-                            <div className="border rounded-lg overflow-hidden">
-                                <table className="w-full text-sm">
-                                    <thead className="bg-gray-100 text-left">
-                                        <tr>
-                                            <th className="p-2">Nama</th>
-                                            <th className="p-2">Qty</th>
-                                            <th className="p-2">Harga</th>
-                                            <th className="p-2">Diskon</th>
-                                            <th className="p-2">Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {selectedTransaction.items.map(
-                                            (item) => (
-                                                <tr
-                                                    key={
-                                                        item.name +
-                                                        item.quantity
-                                                    }
-                                                >
-                                                    <td className="p-2 font-semibold">
-                                                        {item.name}
-                                                    </td>
-                                                    <td className="p-2">
-                                                        {item.quantity}
-                                                    </td>
-                                                    <td className="p-2">
-                                                        {formatRupiah(
-                                                            item.price
-                                                        )}
-                                                    </td>
-                                                    <td className="p-2">
-                                                        {item.discount
-                                                            ? `${item.discount}%`
-                                                            : "-"}
-                                                    </td>
-                                                    <td className="p-2">
+
+                            <div className="w-full md:h-[60vh] pb-10 overflow-y-auto pr-1 space-y-2">
+                                {selectedPayment.transaction.items.map(
+                                    (item, idx) => (
+                                        <div key={idx} className="border-b">
+                                            <div className="flex items-start justify-between gap-5">
+                                                <div className="flex items-start gap-2">
+                                                    {item.image && (
+                                                        <div className="w-10 h-10 rounded flex items-center justify-center overflow-hidden">
+                                                            <img
+                                                                src={`/storage/${item.image}`}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        </div>
+                                                    )}
+
+                                                    <div>
+                                                        <h1 className="text-sm font-bold text-black text-wrap">
+                                                            {item.name}
+                                                            <span className="block text-xs font-regular">
+                                                                {item.quantity}{" "}
+                                                                x{" "}
+                                                                <span
+                                                                    className={clsx(
+                                                                        item.discount >
+                                                                            0 &&
+                                                                            "line-through"
+                                                                    )}
+                                                                >
+                                                                    {formatRupiah(
+                                                                        item.price
+                                                                    )}
+                                                                </span>{" "}
+                                                                <span>
+                                                                    {item.discount >
+                                                                        0 &&
+                                                                        `- ${item.discount}%`}
+                                                                </span>
+                                                            </span>
+                                                            {item.discount >
+                                                                0 && (
+                                                                <span className="block text-xs font-medium">
+                                                                    {formatRupiah(
+                                                                        item.price -
+                                                                            (item.price *
+                                                                                item.discount) /
+                                                                                100
+                                                                    )}
+                                                                </span>
+                                                            )}
+                                                        </h1>
+                                                    </div>
+                                                </div>
+                                                <div className="text-nowrap">
+                                                    <h2 className="text-sm font-bold text-black">
                                                         {formatRupiah(
                                                             item.total_price
                                                         )}
-                                                    </td>
-                                                </tr>
-                                            )
+                                                    </h2>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center justify-end gap-1 mb-1 mt-1 overflow-x-auto w-full flex-nowrap">
+                                                {item.extra && (
+                                                    <span className="capitalize px-2 py-1 text-xs text-white rounded-xl bg-redbrown">
+                                                        {item.extra}
+                                                    </span>
+                                                )}
+                                                {item.note && (
+                                                    <span className="capitalize px-2 py-1 text-xs text-white rounded-xl bg-indigo-700">
+                                                        {item.note}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
+                                )}
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-regular text-black">
+                                        Biaya Layanan
+                                    </span>
+                                    <span className="text-sm font-regular text-black">
+                                        {formatRupiah(
+                                            selectedPayment.transaction.fee
                                         )}
-                                    </tbody>
-                                </table>
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-regular text-black">
+                                        Pajak (
+                                        {Number(
+                                            selectedPayment.transaction
+                                                .persentase_pajak
+                                        )}
+                                        %)
+                                    </span>
+                                    <span className="text-sm font-regular text-black">
+                                        {formatRupiah(
+                                            selectedPayment.transaction.tax
+                                        )}
+                                    </span>
+                                </div>
                             </div>
+
                             <hr className="mt-2" />
-                            <div className="flex items-center justify-between mb-2 mt-2">
-                                <span className="font-medium">Subtotal</span>
-                                <span className="text-blue-600 font-medium">
-                                    {formatRupiah(selectedTransaction.subtotal)}
+                            <div className="flex text-sm items-center justify-between mb-2 mt-2">
+                                <span className="font-medium">Total</span>
+                                <span className="text-black font-bold">
+                                    {formatRupiah(
+                                        selectedPayment.transaction
+                                            .total_pembayaran
+                                    )}
                                 </span>
                             </div>
                         </motion.div>

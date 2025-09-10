@@ -3,43 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
-use App\Models\Transaction;
+use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class ReviewController extends Controller
 {
     public function transactions()
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
-        $transactions = Transaction::where('status', 'sudah dibayar')->with('items')
+        $payments = Payment::where('payment_status', 'selesai')->with('transaction.items')
             ->orderBy('updated_at', 'desc')
             ->get();
 
         return Inertia::render('Dashboard/Review/Transaction', [
-            'transactions' => $transactions,
+            'payments' => $payments,
         ]);
     }
 
     public function products(Request $request)
     {
-        $auth = Auth::user();
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
+        
         $filter = $request->input('filter', 'all');
         $start = $request->input('start_date');
         $end = $request->input('end_date');
 
-        $items = Item::with(['transaction'])
-            ->whereHas('transaction', fn($q) => $q->where('status', 'sudah dibayar'))
+        $items = Item::with(['transaction.payment'])
+            ->whereHas('transaction.payment', fn($q) => $q->where('payment_status', 'selesai'))
             ->get();
 
         if ($start && $end) {
@@ -57,7 +47,6 @@ class ReviewController extends Controller
             };
         }
 
-        // Produk terjual
         $produkTerjual = $items->groupBy('name')->map(function ($group) {
             return [
                 'nama' => $group->first()->name,
@@ -66,11 +55,9 @@ class ReviewController extends Controller
             ];
         })->values()->sortByDesc('jumlah_terjual')->all();
 
-        // Produk terlaris & paling sedikit
         $produkTerlaris = collect($produkTerjual)->sortByDesc('jumlah_terjual')->first();
         $produkTersedikit = collect($produkTerjual)->sortBy('jumlah_terjual')->first();
 
-        // Kategori terbanyak dan tersedikit
         $kategori = $items->groupBy(fn($item) => $item->kategori ?? 'Tanpa Kategori')->map(function ($group) {
             return [
                 'kategori' => $group->first()->kategori ?? 'Tanpa Kategori',
@@ -86,12 +73,12 @@ class ReviewController extends Controller
             $date = $item->transaction->created_at;
 
             if ($start && $end) {
-                return $date->format('Y-m-d'); // manual range
+                return $date->format('Y-m-d');
             }
 
             return match ($filter) {
                 'day' => $date->format('H:00'),
-                'week' => $date->format('l'), // Nama hari
+                'week' => $date->format('l'),
                 'month' => $date->format('d M'),
                 'year' => $date->format('F'),
                 default => $date->format('Y-m-d'),

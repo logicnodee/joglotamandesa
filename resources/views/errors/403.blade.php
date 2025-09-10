@@ -2,4 +2,5 @@
 
 @section('title', __('Forbidden'))
 @section('code', '403')
-@section('message', __($exception->getMessage() ?: 'Forbidden'))
+@section('message_title', __('Forbidden'))
+@section('message_description', __('Akses dibatasi. Silakan lakukan pembayaran untuk menggunakan layanan ini.'))

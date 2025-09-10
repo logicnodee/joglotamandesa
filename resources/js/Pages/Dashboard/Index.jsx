@@ -16,6 +16,7 @@ import { Bar, Line, Pie } from "react-chartjs-2";
 import Swal from "sweetalert2";
 import { PiCoinDuotone, PiHandCoins } from "react-icons/pi";
 import { BsCup } from "react-icons/bs";
+import { useToastStore } from "@/Store/ToastStore";
 
 ChartJS.register(
     CategoryScale,
@@ -35,18 +36,20 @@ const formatRupiah = (value) =>
         minimumFractionDigits: 0,
     }).format(value ?? 0);
 
-export default function DashboardIndex({ auth, transactions, dates }) {
+export default function DashboardIndex({ auth, payments, dates }) {
     const [filter, setFilter] = useState("all");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
+
+    const {error} = useToastStore();
 
     const today = new Date(dates.today);
     const startOfWeek = new Date(dates.start_of_week);
     const startOfMonth = new Date(dates.start_of_month);
     const startOfYear = new Date(dates.start_of_year);
 
-    const filteredTransactions = useMemo(() => {
-        return transactions.filter((tx) => {
+    const filteredPayments = useMemo(() => {
+        return payments.filter((tx) => {
             const date = new Date(tx.created_at);
             if (startDate && endDate) {
                 return date >= new Date(startDate) && date <= new Date(endDate);
@@ -58,15 +61,15 @@ export default function DashboardIndex({ auth, transactions, dates }) {
             if (filter === "year") return date >= startOfYear;
             return true;
         });
-    }, [transactions, filter, startDate, endDate]);
+    }, [payments, filter, startDate, endDate]);
 
     const items = useMemo(
-        () => filteredTransactions?.flatMap?.((tx) => tx.items) ?? [],
-        [filteredTransactions]
+        () => filteredPayments?.flatMap?.((tx) => tx.transaction.items) ?? [],
+        [filteredPayments]
     );
 
-    const totalPendapatan = filteredTransactions.reduce(
-        (sum, tx) => sum + parseFloat(tx.subtotal),
+    const totalPendapatan = filteredPayments.reduce(
+        (sum, tx) => sum + parseFloat(tx.transaction.subtotal),
         0
     );
 
@@ -103,7 +106,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
 
     const grafikPendapatan = useMemo(() => {
         const data = {};
-        for (const tx of filteredTransactions) {
+        for (const tx of filteredPayments) {
             const label = new Date(tx.created_at).toLocaleDateString("id-ID", {
                 day: "2-digit",
                 month: "short",
@@ -124,7 +127,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                 },
             ],
         };
-    }, [filteredTransactions]);
+    }, [filteredPayments]);
 
     const grafikProduk = {
         labels: produkTerlaris.map((item) => item.name),
@@ -161,14 +164,9 @@ export default function DashboardIndex({ auth, transactions, dates }) {
 
     useEffect(() => {
         if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
-            Swal.fire({
-                icon: "error",
+            error.fire({
                 title: "Gagal!",
                 text: "Tanggal mulai tidak boleh lebih besar dari tanggal akhir",
-                toast: true,
-                position: "top",
-                timer: 3000,
-                showConfirmButton: false,
             });
         }
     }, [startDate, endDate]);
@@ -177,52 +175,55 @@ export default function DashboardIndex({ auth, transactions, dates }) {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Dashboard" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
+            <div className="w-full pt-2 pb-32">
                 {/* Ringkasan */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-white shadow p-4 rounded-md flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div className="bg-white py-7 px-7 rounded-xl flex gap-3 flex-col">
+                        <div className="w-10 h-10 rounded-full bg-redbrown/20 text-redbrown flex items-center justify-center">
                             <PiCoinDuotone />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-gray-600">
+                            
+                            <p className="text-lg font-bold text-black">
+                                {filteredPayments.length}
+                            </p>
+                            <h2 className="text-sm font-regular text-black">
                                 Total Transaksi
                             </h2>
-                            <p className="text-lg font-bold text-blue-700">
-                                {filteredTransactions.length}
-                            </p>
                         </div>
                     </div>
-                    <div className="bg-white shadow p-4 rounded-md flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <div className="bg-white py-7 px-7 rounded-xl flex gap-3 flex-col">
+                        <div className="w-10 h-10 rounded-full bg-redbrown/20 text-redbrown flex items-center justify-center">
                             <PiHandCoins />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-gray-600">
-                                Total Pendapatan
-                            </h2>
-                            <p className="text-lg font-bold text-green-600">
+                            
+                            <p className="text-lg font-bold text-black">
                                 {formatRupiah(totalPendapatan)}
                             </p>
+                            <h2 className="text-sm font-regular text-black">
+                                Total Pendapatan Produk
+                            </h2>
                         </div>
                     </div>
-                    <div className="bg-white shadow p-4 rounded-md flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <div className="bg-white py-7 px-7 rounded-xl flex gap-3 flex-col">
+                        <div className="w-10 h-10 rounded-full bg-redbrown/20 text-redbrown flex items-center justify-center">
                             <BsCup />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-gray-600">
-                                Item Terjual
-                            </h2>
+                           
                             <p className="text-lg font-bold text-black">
                                 {totalItemPembelian}
                             </p>
+                             <h2 className="text-sm font-regular text-black">
+                                Item Terjual
+                            </h2>
                         </div>
                     </div>
                 </div>
 
-                <div className="md:grid md:grid-cols-2 md:space-y-0 space-y-4 lg:grid-cols-3 gap-4 my-3">
-                    <div className="lg:col-span-2 rounded-md shadow p-4">
+                <div className="md:grid md:grid-cols-2 md:space-y-0 space-y-4 lg:grid-cols-3 gap-2 my-2">
+                    <div className="lg:col-span-2 rounded-xl shadow p-4 bg-white">
                         <div className="flex flex-wrap gap-3 items-center mb-3">
                             <select
                                 value={filter}
@@ -259,16 +260,16 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                                 className="border px-2 py-1 rounded text-sm"
                             />
                         </div>
-                        <div className="bg-white p-4 shadow rounded-md">
-                            <h2 className="text-md font-semibold mb-2">
+                        <div className="bg-white p-4">
+                            <h2 className="text-md font-bold mb-2">
                                 Grafik Pendapatan
                             </h2>
                             <Line data={grafikPendapatan} />
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-md shadow">
-                        <h2 className="text-md font-semibold text-center mb-3">
+                    <div className="p-4 rounded-xl shadow bg-white">
+                        <h2 className="text-md font-bold text-center mb-3">
                             Distribusi Kategori Produk
                         </h2>
                         <Pie data={grafikKategori} />
@@ -276,9 +277,9 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                 </div>
 
                 {/* Grafik */}
-                <div className="md:grid md:space-y-0 space-y-6 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="bg-white p-4 shadow rounded-md h-max">
-                        <h2 className="font-semibold text-md mb-2">
+                <div className="md:grid md:space-y-0 space-y-6 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    <div className="bg-white rounded-xl p-4 h-max">
+                        <h2 className="font-bold text-md mb-2">
                             Produk Terlaris
                         </h2>
                         {produkTerlaris[0] ? (
@@ -289,7 +290,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                                     className="w-16 h-16 object-cover rounded"
                                 />
                                 <div>
-                                    <p className="text-sm font-semibold">
+                                    <p className="text-sm font-bold">
                                         {produkTerlaris[0].name}
                                     </p>
                                     <p className="text-xs text-gray-600">
@@ -304,7 +305,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                             <p className="text-sm">Tidak ada data</p>
                         )}
 
-                        <h2 className="font-semibold text-md mt-6 mb-2">
+                        <h2 className="font-bold text-md mt-6 mb-2">
                             Produk Paling Sedikit Terjual
                         </h2>
                         {produkPalingSedikit[0] ? (
@@ -315,7 +316,7 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                                     className="w-16 h-16 object-cover rounded"
                                 />
                                 <div>
-                                    <p className="text-sm font-semibold">
+                                    <p className="text-sm font-bold">
                                         {produkPalingSedikit[0].name}
                                     </p>
                                     <p className="text-xs text-gray-600">
@@ -332,8 +333,8 @@ export default function DashboardIndex({ auth, transactions, dates }) {
                         )}
                     </div>
 
-                    <div className="bg-white p-4 shadow rounded-md lg:col-span-2">
-                        <h2 className="text-md font-semibold mb-2">
+                    <div className="bg-white rounded-xl p-4 lg:col-span-2">
+                        <h2 className="text-md font-bold mb-2">
                             Produk Terlaris
                         </h2>
                         <Bar data={grafikProduk} />

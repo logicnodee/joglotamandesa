@@ -5,12 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
 class Transaction extends Model
 {
-    use HasFactory, Notifiable, HasUuids, SoftDeletes;
+    use HasFactory, Notifiable, HasUuids;
 
     protected $guarded = ['id'];
 
@@ -18,7 +17,7 @@ class Transaction extends Model
         return $this->hasMany(Item::class);
     }
 
-    public function payments(){
-        return $this->hasMany(Payment::class);
+    public function payment(){
+        return $this->hasOne(Payment::class);
     }
 }

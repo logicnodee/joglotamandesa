@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Transaction;
-use Illuminate\Http\Request;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
@@ -11,16 +10,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $auth = Auth::user();
-
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
-        $transactions = Transaction::with('items')->where('status', 'sudah dibayar')->get();
+        
+        $payments = Payment::with('transaction.items')->where('payment_status', 'selesai')->get();
 
         return Inertia::render('Dashboard/Index', [
-            'transactions' => $transactions,
+            'payments' => $payments,
             'dates' => [
                 'today' => now()->toDateString(),
                 'start_of_week' => now()->startOfWeek()->toDateString(),

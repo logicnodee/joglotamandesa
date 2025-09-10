@@ -199,148 +199,172 @@ export default function ProductReview({
         <AuthenticatedLayout user={auth.user}>
             <Head title="Review Produk Terjual" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
-                <h1 className="text-xl font-bold text-black mb-2">
-                    Review Produk Terjual
-                </h1>
-                <p className="text-sm text-gray-700 mb-4">
-                    Halaman ini menampilkan analisis deskriptif terhadap produk
-                    yang telah terjual berdasarkan data transaksi.
-                </p>
-
+            <div className="w-full pt-2 pb-32">
                 {/* FILTER */}
                 <form
                     onSubmit={handleFilter}
-                    className="bg-white shadow rounded-md p-4 mb-6 flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between"
+                    className="bg-white shadow rounded-xl p-4 mb-2"
                 >
-                    <div className="flex md:flex-row flex-col md:items-center gap-2 w-full md:w-auto">
-                        <select
-                            value={filterRange}
-                            onChange={(e) => {
-                                setFilterRange(e.target.value);
-                                setStartDate("");
-                                setEndDate("");
-                            }}
-                            className="border px-2 py-1 rounded text-sm"
-                        >
-                            <option value="all">Semua</option>
-                            <option value="day">Hari Ini</option>
-                            <option value="week">Minggu Ini</option>
-                            <option value="month">Bulan Ini</option>
-                            <option value="year">Tahun Ini</option>
-                        </select>
-                    </div>
-                    <div className="flex md:flex-row flex-col md:items-center gap-2 w-full md:w-auto">
-                        <label className="text-sm">Dari:</label>
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => {
-                                setStartDate(e.target.value);
-                                setFilterRange("all");
-                            }}
-                            className="border rounded px-2 py-1 text-sm"
-                        />
-                        <label className="text-sm">sampai</label>
-                        <input
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => {
-                                setEndDate(e.target.value);
-                                setFilterRange("all");
-                            }}
-                            className="border rounded px-2 py-1 text-sm"
-                        />
-
+                    <h1 className="text-sm font-bold text-black">
+                        Review Penjualan Produk
+                    </h1>
+                    <p className="text-xs text-black font-regular mb-4">
+                        Halaman ini menampilkan analisis deskriptif terhadap
+                        produk yang telah terjual berdasarkan data transaksi.
+                    </p>
+                    <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
                         <div className="flex md:flex-row flex-col md:items-center gap-2 w-full md:w-auto">
-                        <button
-                            type="submit"
-                            className="bg-blue-600 text-white text-sm px-4 py-1.5 rounded hover:bg-blue-700"
-                        >
-                            Terapkan
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleReset}
-                            className="text-sm px-4 py-1.5 rounded border text-black hover:bg-gray-100"
-                        >
-                            Reset
-                        </button>
+                            <select
+                                value={filterRange}
+                                onChange={(e) => {
+                                    setFilterRange(e.target.value);
+                                    setStartDate("");
+                                    setEndDate("");
+                                }}
+                                className="border px-2 py-1 rounded text-sm"
+                            >
+                                <option value="all">Semua</option>
+                                <option value="day">Hari Ini</option>
+                                <option value="week">Minggu Ini</option>
+                                <option value="month">Bulan Ini</option>
+                                <option value="year">Tahun Ini</option>
+                            </select>
+                        </div>
+                        <div className="flex md:flex-row flex-col md:items-center gap-2 w-full md:w-auto">
+                            <label className="text-sm">Dari:</label>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => {
+                                    setStartDate(e.target.value);
+                                    setFilterRange("all");
+                                }}
+                                className="border rounded px-2 py-1 text-sm"
+                            />
+                            <label className="text-sm">sampai</label>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => {
+                                    setEndDate(e.target.value);
+                                    setFilterRange("all");
+                                }}
+                                className="border rounded px-2 py-1 text-sm"
+                            />
+
+                            <div className="flex md:flex-row flex-col md:items-center gap-2 w-full md:w-auto">
+                                <button
+                                    type="submit"
+                                    className="bg-blue-600 text-white text-sm px-4 py-1.5 rounded hover:bg-blue-700"
+                                >
+                                    Terapkan
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleReset}
+                                    className="text-sm px-4 py-1.5 rounded border text-black hover:bg-gray-100"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    </div>
-                    
                 </form>
 
+                <div className="grid md:grid-cols-4 gap-2 text-sm text-gray-800 mb-2">
+                    {/* Card 1 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">Total Produk Terjual</p>
+                        <p className="text-2xl font-bold text-indigo-600">
+                            {totalTerjual}
+                        </p>
+                    </div>
 
-                <div className="bg-white rounded-md shadow p-4 mb-6 grid md:grid-cols-3 gap-4 text-sm text-gray-800">
-                    <div>
-                        <p>
-                            Total Produk Terjual:{" "}
-                            <strong>{totalTerjual}</strong>
+                    {/* Card 2 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">Total Pendapatan</p>
+                        <p className="text-2xl font-bold text-green-600">
+                            {formatRupiah(totalPendapatan)}
                         </p>
-                        <p>
-                            Total Pendapatan:{" "}
-                            <strong className="text-green-600">
-                                {formatRupiah(totalPendapatan)}
-                            </strong>
-                        </p>
-                        <p>
-                            Jumlah Jenis Produk:{" "}
-                            <strong>{produkTerjual.length}</strong>
+                        <p className="text-xs text-gray-400">
+                            (belum termasuk pajak & layanan)
                         </p>
                     </div>
-                    <div>
-                        <p>Produk Terlaris:</p>
-                        <strong>{produkTerlaris?.nama ?? "-"}</strong> <br />
-                        <span>{produkTerlaris?.jumlah_terjual ?? 0} unit</span>
+
+                    {/* Card 3 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">Jumlah Jenis Produk</p>
+                        <p className="text-2xl font-bold text-pink-600">
+                            {produkTerjual.length}
+                        </p>
                     </div>
-                    <div>
-                        <p>Produk Paling Sedikit:</p>
-                        <strong>{produkTersedikit?.nama ?? "-"}</strong> <br />
-                        <span>
+
+                    {/* Card 4 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">Produk Terlaris</p>
+                        <p className="text-lg font-semibold">
+                            {produkTerlaris?.nama ?? "-"}
+                        </p>
+                        <span className="text-sm text-gray-600">
+                            {produkTerlaris?.jumlah_terjual ?? 0} unit
+                        </span>
+                    </div>
+
+                    {/* Card 5 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">Produk Paling Sedikit</p>
+                        <p className="text-lg font-semibold">
+                            {produkTersedikit?.nama ?? "-"}
+                        </p>
+                        <span className="text-sm text-gray-600">
                             {produkTersedikit?.jumlah_terjual ?? 0} unit
                         </span>
                     </div>
-                    <div>
-                        <p>Kategori Terbanyak Dibeli:</p>
-                        <strong>
+
+                    {/* Card 6 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">
+                            Kategori Terbanyak Dibeli
+                        </p>
+                        <p className="text-lg font-semibold">
                             {kategoriTerbanyak?.kategori ?? "-"}
-                        </strong>{" "}
-                        <br />
-                        <span>
+                        </p>
+                        <span className="text-sm text-gray-600">
                             {kategoriTerbanyak?.jumlah_terjual ?? 0} unit
                         </span>
                     </div>
-                    <div>
-                        <p>Kategori Paling Sedikit Dibeli:</p>
-                        <strong>
+
+                    {/* Card 7 */}
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition">
+                        <p className="text-gray-500">
+                            Kategori Paling Sedikit Dibeli
+                        </p>
+                        <p className="text-lg font-semibold">
                             {kategoriTersedikit?.kategori ?? "-"}
-                        </strong>{" "}
-                        <br />
-                        <span>
+                        </p>
+                        <span className="text-sm text-gray-600">
                             {kategoriTersedikit?.jumlah_terjual ?? 0} unit
                         </span>
                     </div>
                 </div>
 
-
                 {/* GRAFIK */}
 
-                <div className="md:grid md:grid-cols-2 space-y-6 md:space-y-0 gap-6 mb-6 w-full">
-                    <div className="bg-white shadow rounded-md p-4">
+                <div className="md:grid md:grid-cols-2 space-y-6 md:space-y-0 gap-2 mb-6 w-full">
+                    <div className="bg-white shadow rounded-xl p-4">
                         <h2 className="text-md font-semibold mb-2">
                             Grafik Produk Terjual
                         </h2>
                         <Bar data={dataBar} options={optionsBarHorizontal} />
                     </div>
 
-                    <div className="bg-white shadow rounded-md p-4">
+                    <div className="bg-white shadow rounded-xl p-4">
                         <h2 className="text-md font-semibold mb-2">
                             Grafik Pendapatan Produk
                         </h2>
                         <Line data={dataLine} options={optionsLine} />
                     </div>
-                    <div className="bg-white shadow rounded-md p-4 mb-6">
+                    <div className="bg-white shadow rounded-xl p-4 mb-6">
                         <h2 className="text-md font-semibold mb-2">
                             Tren Penjualan Produk (
                             {filter === "all" ? "Semua Waktu" : filter})
@@ -359,10 +383,9 @@ export default function ProductReview({
                 </div>
 
                 {/* ANALISIS UMUM */}
-                
 
                 {/* TABEL PRODUK */}
-                <div className="bg-white rounded-md shadow p-4">
+                <div className="bg-white rounded-xl shadow p-4">
                     <h2 className="text-md font-semibold text-black mb-3">
                         Daftar Produk
                     </h2>

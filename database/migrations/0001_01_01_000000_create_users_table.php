@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('username')->unique();
             $table->string('password');
             $table->enum('role', ['admin', 'staff', 'mitra'])->default('staff');
-            $table->string('department');
+            $table->string('department')->nullable;
             $table->rememberToken();
             $table->softDeletes();
             $table->timestamps();

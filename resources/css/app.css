@@ -2,11 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap');
+@layer base {
+  body {
+    @apply font-poppins font-regular text-black;
+  }
+}
 
-
+html{
+  scroll-behavior: smooth;
+}
 body{
     overflow-x: hidden;
+    
   }
+
+  
 
   .invisible-scroll {
     overflow-y: scroll; /* Aktifkan scroll */
@@ -19,14 +30,16 @@ body{
 
 
   @layer components {
+
+    
   .primary-button-xs {
     @apply px-2 py-1 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700;
   }
   .primary-button-sm {
-    @apply px-3 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-md hover:bg-blue-700;
+    @apply px-3 py-2 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-sm hover:bg-indigo-700 hover:text-white transition;
   }
   .danger-button-sm {
-    @apply px-3 py-2.5 text-sm font-bold text-white bg-red-600 rounded-md hover:bg-red-700;
+    @apply px-3 py-2 rounded-xl bg-red-100 text-red-700 font-bold text-sm hover:bg-red-700 hover:text-white transition;
   }
   .danger-button-xs {
     @apply px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded-md hover:bg-red-700;
@@ -66,6 +79,12 @@ body{
     transform: translateY(100%);
   }
 }
+
+.colored-toast.swal2-icon-success {
+  background-color: #b35642 !important;
+}
+
+
 
 .matrix-animation::before {
   content: '';

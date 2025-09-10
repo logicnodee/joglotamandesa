@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { useToastStore } from "@/Store/ToastStore";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useMemo, useState } from "react";
@@ -17,27 +18,27 @@ const Index = ({ auth, users }) => {
         );
     };
 
+    // toast untuk success (biru)
+    const { success } = useToastStore();
+
     const isSelected = (id) => selectedIds.includes(id);
 
     const handleBulkDelete = () => {
         Swal.fire({
             title: "Hapus Data Terpilih?",
             text: "Tindakan ini tidak dapat dibatalkan!",
-            icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus",
             cancelButtonText: "Batal",
             reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
             customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
+                popup: "rounded-lg shadow-lg pt-5",
+                title: "text-sm font-semibold text-gray-800",
+                htmlContainer: "text-gray-600 text-xs",
                 confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
+                    "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
                 cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
+                    "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
             },
         }).then((result) => {
             if (result.isConfirmed) {
@@ -48,17 +49,9 @@ const Index = ({ auth, users }) => {
                         preserveScroll: true,
                         onSuccess: () => {
                             setSelectedIds([]);
-                            Swal.fire({
-                                title: "Berhasil!",
+                            success.fire({
+                                title: "Berhasil",
                                 text: "Data berhasil dihapus.",
-                                icon: "success",
-                                confirmButtonText: "OK",
-                                customClass: {
-                                    popup: "rounded-lg shadow",
-                                    title: "text-lg font-semibold",
-                                    confirmButton:
-                                        "bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700",
-                                },
                             });
                         },
                     }
@@ -72,32 +65,28 @@ const Index = ({ auth, users }) => {
         Swal.fire({
             title: "Yakin ingin menghapus data ini?",
             text: "Tindakan ini tidak dapat dibatalkan!",
-            icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus",
             cancelButtonText: "Batal",
             reverseButtons: true,
-            confirmButtonColor: "#ef4444", // Tailwind red-500
-            cancelButtonColor: "#9ca3af", // Tailwind gray-400
             customClass: {
-                popup: "rounded-lg shadow-lg",
-                title: "text-xl font-semibold text-gray-800",
-                htmlContainer: "text-gray-600",
+                popup: "rounded-lg shadow-lg pt-5",
+                title: "text-sm font-semibold text-gray-800",
+                htmlContainer: "text-gray-600 text-xs",
                 confirmButton:
-                    "bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600",
+                    "bg-black px-5 py-2 rounded-xl text-white text-sm hover:bg-red-500",
                 cancelButton:
-                    "bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400",
+                    "bg-neutral-50 !border border-black text-sm px-5 py-2 rounded-xl text-black hover:bg-black hover:text-white",
             },
         }).then((result) => {
             if (result.isConfirmed) {
                 router.delete(route("dashboard.users.destroy", id), {
                     preserveScroll: true,
                     onSuccess: () => {
-                        Swal.fire(
-                            "Terhapus!",
-                            "Data berhasil dihapus.",
-                            "success"
-                        );
+                        success.fire({
+                            title: "Berhasil",
+                            text: "Data berhasil dihapus.",
+                        });
                     },
                 });
             }
@@ -127,25 +116,23 @@ const Index = ({ auth, users }) => {
         <AuthenticatedLayout user={auth.user}>
             <Head title="Data Pengguna" />
 
-            <div className="w-full h-auto px-2 pt-5 pb-20">
-                <div className="md:flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-black">Data Pengguna</h1>
-                    <span className="md:text-sm text-xs font-normal text-black/70">
-                        Dashboard &gt;{" "}
-                        <span className="font-medium text-black">Pengguna</span>
-                    </span>
-                </div>
-                <div className="w-full h-full border rounded-md mt-5 overflow-hidden bg-white">
+            <div className="w-full pb-32">
+                <div className="w-full h-full rounded-xl mt-5 overflow-hidden bg-white shadow-xl">
                     <div className="flex items-center justify-between p-4">
-                        <h1 className="text-xl font-medium text-black">Data</h1>
+                        <h1 className="text-base font-medium text-black">
+                            Data Pengguna{" "}
+                            <span className="text-xs font-regular block">
+                                Kelola data pengguna aplikasi
+                            </span>
+                        </h1>
                         <Link
                             href={route("dashboard.users.add")}
-                            className="primary-button-sm"
+                            className="text-xs font-regular text-white bg-indigo-700 px-5 py-2 rounded-3xl"
                         >
                             Buat baru
                         </Link>
                     </div>
-                    <div className="w-full h-full border-y">
+                    <div className="w-full h-full">
                         {/* Heading */}
                         <div className="flex md:flex-row flex-col md:items-center md:justify-between p-5 ">
                             <div className="flex items-center gap-3 md:mb-0 mb-2">
@@ -171,13 +158,13 @@ const Index = ({ auth, users }) => {
                             <div className="flex md:flex-row flex-col md:items-center gap-3">
                                 {selectedIds.length > 0 && (
                                     <button
-                                        className="danger-button-sm md:order-1 order-2"
+                                        className="text-xs font-medium text-red-500 border border-red-500 rounded-3xl px-5 py-2 md:order-1 order-2 hover:bg-red-500 hover:text-white transition"
                                         onClick={() => handleBulkDelete()}
                                     >
                                         Hapus Pilihan
                                     </button>
                                 )}
-                                <form className="pl-3 pr-2 py-1.5 md:order-2 order-1 shadow bg-neutral-50 flex items-center rounded-md gap-2">
+                                <form className="flex items-center gap-2">
                                     <label htmlFor="search">
                                         <BiSearch width={8} height={8} />
                                     </label>
@@ -188,7 +175,7 @@ const Index = ({ auth, users }) => {
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        className="py-1.5 bg-transparent text-sm w-full font-normal text-black outline-none"
+                                        className="py-1.5 bg-transparent border px-3 rounded-xl text-sm w-full font-normal text-black outline-none"
                                         placeholder="Search.."
                                         autoComplete="off"
                                     />
@@ -200,30 +187,30 @@ const Index = ({ auth, users }) => {
                             {/* table */}
                             <table className="w-full">
                                 <tr className="">
-                                    <th className="border border-neutral-100 py-3 text-center px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-center px-3 text-sm font-medium text-black">
                                         {""}
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         #
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         Name
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         Username
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         Role
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         Department
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className="py-3 text-start px-3 text-sm font-medium text-black">
                                         Action
                                     </th>
                                 </tr>
                                 {paginatedUsers?.map((user, i) => (
-                                    <tr key={i} className="">
+                                    <tr key={i} className="border-b">
                                         <td className=" capitalize py-3 text-center px-3 text-sm font-normal text-black">
                                             {user.id !== auth.user.id && (
                                                 <input
@@ -249,29 +236,23 @@ const Index = ({ auth, users }) => {
                                             {user.username}
                                         </td>
                                         <td className=" capitalize py-3 text-start px-3 text-sm font-normal">
-                                            <span
-                                                className={clsx(
-                                                    "px-2 rounded-md",
-                                                    user.role == "admin"
-                                                        ? "bg-blue-200 text-blue-700"
-                                                        : "bg-red-200 text-red-700"
-                                                )}
-                                            >
-                                                {user.role}
-                                            </span>
+                                            {user.role}
                                         </td>
                                         <td className=" capitalize py-3 text-start px-3 text-sm font-normal text-black">
                                             {user.department}
                                         </td>
                                         <td className=" py-3 text-start px-3 text-sm font-normal text-black flex items-center gap-2">
                                             <Link
-                                                href={route("dashboard.users.edit" , user.id)}
-                                                className="primary-button-xs"
+                                                href={route(
+                                                    "dashboard.users.edit",
+                                                    user.id
+                                                )}
+                                                className="primary-button-sm"
                                             >
                                                 Edit
                                             </Link>
                                             <button
-                                            className="danger-button-xs"
+                                                className="danger-button-sm"
                                                 onClick={() =>
                                                     handleSingleDelete(user.id)
                                                 }
