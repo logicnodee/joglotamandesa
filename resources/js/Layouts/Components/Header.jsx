@@ -2,7 +2,7 @@
 import clsx from "clsx";
 import dayjs from "dayjs";
 // Aktifkan plugin
-import relativeTime from 'dayjs/plugin/relativeTime';
+import relativeTime from "dayjs/plugin/relativeTime";
 dayjs.extend(relativeTime);
 import { Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
@@ -12,7 +12,6 @@ import {
     PiChartLineUp,
     PiChartPieDuotone,
     PiHandCoins,
-    PiNotePencilDuotone,
     PiUser,
     PiUserCircleGear,
 } from "react-icons/pi";
@@ -25,8 +24,7 @@ import {
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 
-
-const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificationRead }) => {
+const Header = ({ isSidebarClosed, user, name }) => {
     const [isOpenDropdown, setIsOpenDropdown] = useState(false);
 
     const { url } = usePage();
@@ -40,13 +38,6 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
         setIsDropdownOpen(!isDropdownOpen);
     };
 
-    // const handleNotificationClick = () => {
-    //     openOffCanvasNotification();
-    //     if (typeof onNotificationRead === "function") {
-    //         onNotificationRead();
-    //     }
-    // };
-
     const [showOffCanvas, setShowOffCanvas] = useState(false);
     const [notifications, setNotifications] = useState([]);
 
@@ -57,8 +48,6 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
             try {
                 const response = await axios.get("/api/notifications");
                 setNotifications(response.data);
-                await axios.post("/api/notifications/read-all");
-                onNotificationRead();
             } catch (err) {
                 console.error("Gagal mengambil notifikasi:", err);
             }
@@ -68,43 +57,80 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
     return (
         <div
             className={clsx(
-                "w-full flex items-center justify-between sticky top-0 py-5 px-5 md:px-10 bg-white border-b"
+                "w-full grid md:grid-cols-3 gap-3 pt-5 px-5 bg-gray-100"
             )}
         >
-            <div className="pl-3">
+            <div className="pl-3 md:col-span-2 bg-white  rounded-xl p-3 flex items-center justify-between">
                 <h1
                     className={clsx(
-                        "text-sm font-bold tracking-wide text-black"
+                        "text-sm font-bold text-black"
                     )}
                 >
                     {!isSidebarClosed ? (
-                        <span>Hi, {user?.name}</span>
+                        <span className="text-base">Dashboard</span>
                     ) : (
                         <span>{name}</span>
                     )}
-                    <span className="block font-normal tracking-wide text-xs">
+                    <span className="block font-normal text-xs">
                         Welcome to Dahsboard
                     </span>
                 </h1>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={toggleOffCanvas}
+                        className="relative bg-gray-200 w-7 h-7 rounded-full flex items-center justify-center text-black"
+                    >
+                        <BsBell className="w-4 h-4" />
+                    </button>
+                    <button
+                        onClick={toggleDropdown}
+                        className="w-10 h-10 md:hidden rounded-full overflow-hidden transition-all"
+                    >
+                        <img
+                            src={
+                                "https://cdn.jsdelivr.net/gh/alohe/avatars/png/vibrent_24.png"
+                            }
+                            alt="User Profile"
+                        />
+                    </button>
+                </div>
             </div>
-            <div className="flex items-center gap-3">
-                <button onClick={toggleOffCanvas} className="relative">
-                    <BsBell className="w-5 h-5" />
-                    {isNewMessageReceive && (
-                        <div className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></div>
+            <div className="md:flex hidden items-center justify-between gap-3 bg-white  rounded-xl p-3">
+                <div className="flex items-center gap-2">
+                    <Link
+                        href={route("profile.edit")}
+                        className="w-10 h-10 rounded-full overflow-hidden transition-all"
+                    >
+                        <img
+                            src={
+                                "https://cdn.jsdelivr.net/gh/alohe/avatars/png/vibrent_24.png"
+                            }
+                            alt="User Profile"
+                        />
+                    </Link>
+                    <h1 className="text-sm font-bold text-black capitalize">
+                        {user.name}{" "}
+                        <span className="block text-xs font-regular text-black">
+                            @{user.username}
+                        </span>
+                    </h1>
+                </div>
+
+                <Link
+                    method="post"
+                    as="button"
+                    href={route("logout")}
+                    className={clsx(
+                        "flex items-center gap-2 transition rounded-md group font-bold hover:text-red-500  w-max lg:py-2 py-2.5 px-2"
                     )}
-                </button>
-                <button
-                    onClick={toggleDropdown}
-                    className="w-10 h-10 rounded-full overflow-hidden transition-all"
                 >
-                    <img
-                        src={
-                            "https://cdn.jsdelivr.net/gh/alohe/avatars/png/vibrent_24.png"
-                        }
-                        alt="User Profile"
-                    />
-                </button>
+                    <span className="">
+                        <BiLogOut className="w-5 h-5" />
+                    </span>
+                    <span className="text-sm rounded-md">
+                        Keluar
+                    </span>
+                </Link>
             </div>
 
             {isOpenDropdown && (
@@ -112,7 +138,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                     <div className="md:hidden">
                         <div className="flex items-center justify-between mb-3 px-3">
                             <div className="flex items-center gap-3">
-                                <h1 className="text-xl font-bold tracking-wide text-black">
+                                <h1 className="text-xl font-bold  text-black">
                                     {name}
                                 </h1>
                             </div>
@@ -120,7 +146,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 onClick={toggleDropdown}
                                 className="text-black"
                             >
-                                <BsList className="w-10 h-10" />
+                                <BsList className="w-7 h-7" />
                             </button>
                         </div>
                     </div>
@@ -130,15 +156,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("profile.edit")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/profile" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiUserCircleGear className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Profil
                                 </span>
                             </Link>
@@ -148,15 +174,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("dashboard")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/dashboard" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiChartPieDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Dashboard
                                 </span>
                             </Link>
@@ -167,14 +193,14 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <button
                                 onClick={toggleOpenDropdown}
                                 className={clsx(
-                                    "flex items-center relative justify-between gap-2 transition rounded-md group w-full text-start"
+                                    "flex items-center relative justify-between gap-2 font-bold  transition rounded-md group w-full text-start"
                                 )}
                             >
                                 <div className="flex items-center gap-2">
                                     <span className="">
                                         <BsDatabase className="w-5 h-5" />
                                     </span>
-                                    <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                    <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                         Manajemen Data
                                     </span>
                                 </div>
@@ -192,7 +218,7 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                         {isDropdownOpen && (
                             <div
                                 className={clsx(
-                                    "bg-neutral-50 md:hidden p-3 space-y-2 rounded-md"
+                                    "md:hidden space-y-2 rounded-md"
                                 )}
                             >
                                 {user?.role == "admin" && (
@@ -200,15 +226,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                         <Link
                                             href={"/dashboard/users"}
                                             className={clsx(
-                                                "flex items-center gap-2 transition rounded-md group",
+                                                "flex items-center gap-2 transition rounded-md group font-bold",
                                                 url == "/dashboard/users" &&
-                                                    "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
+                                                    "text-redbrown px-2"
                                             )}
                                         >
                                             <span className="">
                                                 <PiUser className="w-5 h-5" />
                                             </span>
-                                            <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                            <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                                 Pengguna
                                             </span>
                                         </Link>
@@ -218,15 +244,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                     <Link
                                         href={"/dashboard/categories"}
                                         className={clsx(
-                                            "flex items-center gap-2 transition rounded-md group",
+                                            "flex items-center gap-2 transition rounded-md group font-bold",
                                             url == "/dashboard/categories" &&
-                                                "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
+                                                "text-redbrown px-2"
                                         )}
                                     >
                                         <span className="">
                                             <BiCategoryAlt className="w-5 h-5" />
                                         </span>
-                                        <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                        <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                             Kategori Produk
                                         </span>
                                     </Link>
@@ -235,15 +261,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                     <Link
                                         href={"/dashboard/products"}
                                         className={clsx(
-                                            "flex items-center gap-2 transition rounded-md group",
+                                            "flex items-center gap-2 transition rounded-md group font-bold",
                                             url == "/dashboard/products" &&
-                                                "text-blue-700 font-bold bg-blue-50 pl-3 px-2"
+                                                "text-redbrown px-2"
                                         )}
                                     >
                                         <span className="">
                                             <BsBoxSeam className="w-5 h-5" />
                                         </span>
-                                        <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                        <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                             Produk
                                         </span>
                                     </Link>
@@ -256,15 +282,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("dashboard.transactions.add")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/dashboard/transactions/create" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiNotePencilDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Transaksi Baru
                                 </span>
                             </Link>
@@ -273,15 +299,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("dashboard.transactions")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/dashboard/transactions" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiHandCoins className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Data Transaksi
                                 </span>
                             </Link>
@@ -292,15 +318,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("dashboard.reviews.transaction")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/dashboard/review/transactions" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiChartBarDuotone className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Laporan Penjualan
                                 </span>
                             </Link>
@@ -309,15 +335,15 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                             <Link
                                 href={route("dashboard.reviews.product")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group",
+                                    "flex items-center gap-2 transition rounded-md group font-bold",
                                     url == "/dashboard/review/products" &&
-                                        "text-blue-700 font-bold bg-blue-50 pl-3"
+                                        "text-redbrown"
                                 )}
                             >
                                 <span className="">
                                     <PiChartLineUp className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text pl-3 lg:p-2 py-2.5 w-full rounded-md">
+                                <span className="text-sm  pl-3 lg:p-2 py-2.5 w-full rounded-md">
                                     Review Produk
                                 </span>
                             </Link>
@@ -329,14 +355,14 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                 as="button"
                                 href={route("logout")}
                                 className={clsx(
-                                    "flex items-center gap-2 transition rounded-md group border border-red-500 text-red-500 lg:bg-red-50  font-bold w-full lg:py-2 py-2.5 px-2"
+                                    "flex items-center gap-5 transition rounded-md group font-bold w-full lg:py-2 py-2.5"
                                 )}
                             >
                                 <span className="">
                                     <BiLogOut className="w-5 h-5" />
                                 </span>
-                                <span className="text-sm tracking-wide text-text rounded-md">
-                                    Logout
+                                <span className="text-sm  rounded-md">
+                                    Keluar
                                 </span>
                             </Link>
                         </li>
@@ -351,11 +377,16 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                         animate={{ x: 0 }}
                         exit={{ x: "100%" }}
                         transition={{ duration: 0.3 }}
-                        className="fixed top-0 right-0 w-80 h-full bg-white shadow-lg z-50 p-4 overflow-y-auto border-l"
+                        className="fixed top-0 right-0 w-80 h-full bg-white shadow-lg z-50 p-7 overflow-y-auto border-l"
                     >
                         <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-lg font-bold">Notifikasi</h2>
-                            <button className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl" onClick={() => setShowOffCanvas(false)}>
+                            <h2 className="text-lg font-bold">Notifikasi <span className="block text-xs font-regular">
+                                Notifikasi pesanan terbaru
+                                </span></h2>
+                            <button
+                                className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
+                                onClick={() => setShowOffCanvas(false)}
+                            >
                                 Tutup
                             </button>
                         </div>
@@ -372,8 +403,8 @@ const Header = ({ isSidebarClosed, user, name, isNewMessageReceive, onNotificati
                                         {notif.message}
                                     </p>
                                     <span className="text-xs font-normal text-black">
-                        {dayjs(notif.created_at).fromNow()}
-                    </span>
+                                        {dayjs(notif.created_at).fromNow()}
+                                    </span>
                                 </div>
                             ))
                         ) : (

@@ -1,31 +1,30 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import BackButton from "@/Layouts/Components/BackButton";
+import { useToastStore } from "@/Store/ToastStore";
 import { Head, useForm } from "@inertiajs/react";
-import Swal from "sweetalert2";
+import { PiBowlFood } from "react-icons/pi";
 
 const Edit = ({ auth, category }) => {
     const { data, setData, patch, processing } = useForm({
         category_name: category.category_name || "",
     });
 
+    const {success, error} = useToastStore();
+
     const handleSubmit = (e) => {
         e.preventDefault();
         patch(route("dashboard.categories.update", category.id), {
             preserveScroll: true,
             onSuccess: () => {
-                Swal.fire({
-                    icon: "success",
+                success.fire({
                     title: "Berhasil!",
                     text: "Kategori Produk berhasil diperbarui.",
-                    confirmButtonColor: "#10B981",
                 });
             },
             onError: () => {
-                Swal.fire({
-                    icon: "error",
+                error.fire({
                     title: "Gagal!",
                     text: "Periksa kembali data yang Anda masukkan.",
-                    confirmButtonColor: "#EF4444",
                 });
             },
         });
@@ -47,19 +46,21 @@ const Edit = ({ auth, category }) => {
                         </p>
                     </div>
                     <form onSubmit={handleSubmit} className="space-y-2">
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="category_name"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Kategori Produk
+                                <PiBowlFood />
                             </label>
                             <input
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="category_name"
                                 name="category_name"
+                                autoFocus
+                                placeholder="Kategori.."
                                 autoComplete="off"
                                 value={data.category_name}
                                 onChange={(e) =>
@@ -68,10 +69,10 @@ const Edit = ({ auth, category }) => {
                             />
                         </div>
 
-                        <div>
+                        <div className="w-full">
                             <button
                                 disabled={processing}
-                                className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
+                                className="text-sm w-full font-bold text-white bg-redbrown px-5 py-2.5 rounded-xl"
                             >
                                 Update
                             </button>

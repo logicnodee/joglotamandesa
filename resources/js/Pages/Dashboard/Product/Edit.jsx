@@ -1,16 +1,18 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import BackButton from "@/Layouts/Components/BackButton";
-import { Head, useForm, router } from "@inertiajs/react";
+import { Head, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useRef, useState } from "react";
 import { BiTrash } from "react-icons/bi";
-import Swal from "sweetalert2";
+import { useToastStore } from "@/Store/ToastStore";
 
 const Edit = ({ auth, categories, product }) => {
     const fileInputRef = useRef(null);
     const [values, setValues] = useState({
         product_id: product.id,
         name: product.name || "",
+        description: product.description || "",
+        type: product.type || "beverage",
         image: null,
         price: product.price || "",
         discount: product.discount || "",
@@ -20,7 +22,7 @@ const Edit = ({ auth, categories, product }) => {
         is_serving_temperature_on:
             product.is_serving_temperature_on === 0 ? 0 : 1,
         category_id: product.category_id || "",
-        extras: Array.isArray(product.extras) ? product.extras : []
+        extras: Array.isArray(product.extras) ? product.extras : [],
     });
 
     function handleChange(e) {
@@ -32,76 +34,77 @@ const Edit = ({ auth, categories, product }) => {
     }
 
     function addExtra() {
-    setValues((prev) => ({
-        ...prev,
-        extras: [...prev.extras, { name: "", is_available: "0" }],
-    }));
-}
+        setValues((prev) => ({
+            ...prev,
+            extras: [...prev.extras, { name: "", is_available: "0" }],
+        }));
+    }
 
-function updateExtra(index, field, value) {
-    setValues((prev) => {
-        const newExtras = [...prev.extras];
-        newExtras[index][field] = value;
-        return { ...prev, extras: newExtras };
-    });
-}
+    function updateExtra(index, field, value) {
+        setValues((prev) => {
+            const newExtras = [...prev.extras];
+            newExtras[index][field] = value;
+            return { ...prev, extras: newExtras };
+        });
+    }
 
-function removeExtra(index) {
-    setValues((prev) => ({
-        ...prev,
-        extras: prev.extras.filter((_, i) => i !== index),
-    }));
-}
+    function removeExtra(index) {
+        setValues((prev) => ({
+            ...prev,
+            extras: prev.extras.filter((_, i) => i !== index),
+        }));
+    }
 
-function handleSubmit(e) {
-    e.preventDefault();
+    const { success, error } = useToastStore();
 
-    const formData = new FormData();
+    function handleSubmit(e) {
+        e.preventDefault();
 
-    Object.keys(values).forEach((key) => {
-        const val = values[key];
+        const formData = new FormData();
 
-        if (key === "extras") {
-            if (Array.isArray(val)) {
-                val.forEach((extra, idx) => {
-                    formData.append(`extras[${idx}][name]`, extra.name ?? "");
-                    formData.append(
-                        `extras[${idx}][is_available]`,
-                        extra.is_available ?? "0"
-                    );
+        Object.keys(values).forEach((key) => {
+            const val = values[key];
+
+            if (key === "extras") {
+                if (Array.isArray(val)) {
+                    val.forEach((extra, idx) => {
+                        formData.append(
+                            `extras[${idx}][name]`,
+                            extra.name ?? ""
+                        );
+                        formData.append(
+                            `extras[${idx}][is_available]`,
+                            extra.is_available ?? "0"
+                        );
+                    });
+                }
+            } else if (val !== undefined && val !== null && val !== "") {
+                formData.append(key, val);
+            }
+        });
+
+        router.post(route("dashboard.products.update", product.id), formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+            onSuccess: () => {
+                setValues((prev) => ({ ...prev, image: null }));
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = null;
+                }
+                success.fire({
+                    title: "Berhasil!",
+                    text: "Produk berhasil diperbarui.",
                 });
-            }
-        } else if (val !== undefined && val !== null && val !== "") {
-            formData.append(key, val);
-        }
-    });
-
-    router.post(route("dashboard.products.update", product.id), formData, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
-        onSuccess: () => {
-            setValues((prev) => ({ ...prev, image: null }));
-            if (fileInputRef.current) {
-                fileInputRef.current.value = null;
-            }
-            Swal.fire({
-                icon: "success",
-                title: "Berhasil!",
-                text: "Produk berhasil diperbarui.",
-                confirmButtonColor: "#10B981",
-            });
-        },
-        onError: () => {
-            Swal.fire({
-                icon: "error",
-                title: "Gagal!",
-                text: "Periksa kembali data yang Anda masukkan.",
-                confirmButtonColor: "#EF4444",
-            });
-        },
-    });
-}
+            },
+            onError: () => {
+                error.fire({
+                    title: "Gagal!",
+                    text: "Periksa kembali data yang Anda masukkan.",
+                });
+            },
+        });
+    }
 
     const formatRupiah = (number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -110,35 +113,6 @@ function handleSubmit(e) {
             minimumFractionDigits: 0,
         }).format(number);
     };
-
-    // const handleSubmit = (e) => {
-    //     e.preventDefault();
-
-    //     if (!data.image) {
-    //         delete data.image; // Hapus dari payload jika tidak ada file baru
-    //     }
-
-    //     patch(route("dashboard.products.update", product.id), {
-    //         forceFormData: true,
-    //         _method: "patch",
-    //         onSuccess: () => {
-    //             Swal.fire({
-    //                 icon: "success",
-    //                 title: "Berhasil!",
-    //                 text: "Produk berhasil diperbarui.",
-    //                 confirmButtonColor: "#10B981",
-    //             });
-    //         },
-    //         onError: () => {
-    //             Swal.fire({
-    //                 icon: "error",
-    //                 title: "Gagal!",
-    //                 text: "Periksa kembali data yang Anda masukkan.",
-    //                 confirmButtonColor: "#EF4444",
-    //             });
-    //         },
-    //     });
-    // };
 
     return (
         <AuthenticatedLayout user={auth.user}>
@@ -167,17 +141,18 @@ function handleSubmit(e) {
                             className=""
                             required
                         />
-                        <div className="grid md:grid-cols-2 grid-cols-1 md:gap-4">
+                        <div className="grid md:grid-cols-2 grid-cols-1 md:mt-0 gap-5 w-full">
                             <div>
                                 <label
                                     htmlFor="image"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Gambar Produk (opsional)
                                 </label>
+
                                 <input
                                     type="file"
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="image"
                                     name="image"
                                     onChange={handleChange}
@@ -188,14 +163,14 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="name"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Nama Produk
                                 </label>
                                 <input
                                     type="text"
                                     className={clsx(
-                                        "w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black transition duration-300"
+                                        "w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none transition duration-300"
                                     )}
                                     required
                                     id="name"
@@ -208,14 +183,52 @@ function handleSubmit(e) {
 
                             <div>
                                 <label
+                                    htmlFor="description"
+                                    className="text-sm font-medium text-black block"
+                                >
+                                    Deskripsi
+                                </label>
+                                <textarea
+                                    id="description"
+                                    className={clsx(
+                                        "w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none transition duration-300"
+                                    )}
+                                    name="description"
+                                    autoComplete="off"
+                                    value={values.description}
+                                    onChange={handleChange}
+                                ></textarea>
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="type"
+                                    className="text-sm font-medium text-black block"
+                                >
+                                    Jenis Produk
+                                </label>
+                                <select
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
+                                    id="type"
+                                    name="type"
+                                    value={values.type}
+                                    onChange={handleChange}
+                                >
+                                    <option value="beverage">Minuman</option>
+                                    <option value="food">Makanan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label
                                     htmlFor="price"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Harga
                                 </label>
                                 <input
                                     type="text"
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     required
                                     id="price"
                                     name="price"
@@ -234,14 +247,14 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="discount"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Diskon (%)
                                 </label>
                                 <input
                                     type="number"
                                     step="1"
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="discount"
                                     name="discount"
                                     autoComplete="off"
@@ -249,22 +262,19 @@ function handleSubmit(e) {
                                     onChange={handleChange}
                                     placeholder="(Opsional)"
                                 />
-                                <p className="text-sm font-normal mt-1.5 text-black">
-                                    Diskon dalam persen, contoh: 10
-                                </p>
                             </div>
 
                             <div>
                                 <label
                                     htmlFor="stock"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Stok
                                 </label>
                                 <input
                                     type="number"
                                     step="1"
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="stock"
                                     name="stock"
                                     autoComplete="off"
@@ -276,14 +286,14 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="min_stock"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Minimum Stok
                                 </label>
                                 <input
                                     type="number"
                                     step="1"
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="min_stock"
                                     name="min_stock"
                                     autoComplete="off"
@@ -296,12 +306,12 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="is_stock_available"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Ketersediaan Stok
                                 </label>
                                 <select
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="is_stock_available"
                                     name="is_stock_available"
                                     value={values.is_stock_available}
@@ -315,17 +325,12 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="is_serving_temperature_on"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
-                                    Aktifkan Fitur Hot / Iced
-                                    <span className="block text-xs font-normal">
-                                        Ketika diaktifkan maka produk dapat
-                                        dipilih untuk dihidangkan panas atau
-                                        dingin
-                                    </span>
+                                    Dapat Dihidangkan Hot / Iced
                                 </label>
                                 <select
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="is_serving_temperature_on"
                                     name="is_serving_temperature_on"
                                     value={values.is_serving_temperature_on}
@@ -339,12 +344,12 @@ function handleSubmit(e) {
                             <div>
                                 <label
                                     htmlFor="category_id"
-                                    className="text-sm font-medium text-black mb-2 block"
+                                    className="text-sm font-medium text-black block"
                                 >
                                     Kategori Produk
                                 </label>
                                 <select
-                                    className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                    className="w-full border rounded-xl py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     id="category_id"
                                     name="category_id"
                                     value={values.category_id}
@@ -365,13 +370,26 @@ function handleSubmit(e) {
                             </div>
                         </div>
 
-                        <div className="grid md:grid-cols-3 items-start">
-                            <h3 className="text-sm font-bold md:mb-0 mb-5">
-                                Item tambahan untuk produk ini{" "}
-                                <span className="text-red-500">*</span>
-                            </h3>
+                        <div className="pt-5">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-sm font-bold md:mb-0 mb-5">
+                                    Tambahkan Ekstra{" "}
+                                    <span className="text-red-500">*</span>
+                                    <span className="text-xs font-normal text-black block">
+                                        Tambahkan pilihan beans, flavour,
+                                        topping dan lain lain
+                                    </span>
+                                </h3>
+                                <button
+                                    type="button"
+                                    onClick={addExtra}
+                                    className="px-3 py-2 shrink-0 block w-max rounded-xl hover:text-redbrown hover:bg-white border border-redbrown text-sm bg-redbrown font-bold text-white transition"
+                                >
+                                    Tambah Item
+                                </button>
+                            </div>
 
-                            <div className="md:col-span-2 bg-neutral-100 p-5 space-y-5">
+                            <div className="space-y-5 mt-3">
                                 {values.extras.map((extra, index) => (
                                     <div
                                         key={index}
@@ -434,19 +452,11 @@ function handleSubmit(e) {
                                         </button>
                                     </div>
                                 ))}
-
-                                <button
-                                    type="button"
-                                    onClick={addExtra}
-                                    className="px-3 py-2 block w-full font-bold rounded-md text-blue-700 bg-white border border-blue-700 text-xs hover:bg-blue-700 hover:text-white transition"
-                                >
-                                    + Tambah Item
-                                </button>
                             </div>
                         </div>
 
-                        <div className="">
-                            <button className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl">
+                        <div className="w-full">
+                            <button className="text-sm font-bold text-white bg-redbrown px-5 py-2.5 rounded-xl block w-full">
                                 Simpan Perubahan
                             </button>
                         </div>

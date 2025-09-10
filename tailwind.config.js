@@ -15,6 +15,14 @@ export default {
         colors: {
     redbrown: "rgb(179, 86, 66)",
   },
+  fontFamily: {
+        poppins: ["Poppins", "sans-serif"],
+      },
+      fontWeight: {
+        regular: "400",
+        bold: "700",
+        extrabold: "800",
+      },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
       },

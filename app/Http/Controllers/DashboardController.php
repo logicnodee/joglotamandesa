@@ -10,13 +10,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $auth = Auth::user();
-
-        if (!$auth) {
-            return redirect()->route('login');
-        }
-
-        $payments = Payment::with('transaction.items')->where('payment_status', 'success')->get();
+        
+        $payments = Payment::with('transaction.items')->where('payment_status', 'selesai')->get();
 
         return Inertia::render('Dashboard/Index', [
             'payments' => $payments,

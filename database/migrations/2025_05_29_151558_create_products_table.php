@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->enum('type', ['food', 'beverage'])->default('beverage');
             $table->text('description')->nullable();
             $table->text('image');
             $table->decimal('price', 10, 2);
@@ -21,7 +22,6 @@ return new class extends Migration
             $table->tinyInteger('discount')->nullable();
             $table->boolean('is_serving_temperature_on')->default(1);
             $table->boolean('is_stock_available')->default(0);
-            // tambahan kolom untuk menambahkan extra produk seperti pilihan beans - secara default false (1) karena hanya beberapa produk yang memiliki ekstra
             $table->boolean('is_extra_active')->default(1);
             $table->integer('stock')->default(5);
             $table->integer('min_stock')->default(5);

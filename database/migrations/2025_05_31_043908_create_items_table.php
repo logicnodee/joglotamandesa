@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('note')->nullable();
             $table->string('extra')->nullable();
             $table->string('kategori');
+            $table->string('type');
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->decimal('total_price', 10, 2);

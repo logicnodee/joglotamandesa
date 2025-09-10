@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -25,7 +26,6 @@ class TransactionController extends Controller
         $today_date = Carbon::now()->translatedFormat('l, d F Y');
 
         $payments = Payment::with('transaction.items')
-            ->whereDate('created_at', $today)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -34,6 +34,24 @@ class TransactionController extends Controller
             'today_date' => $today_date
         ]);
     }
+    // public function index()
+    // {
+    
+    //     Carbon::setLocale('id');
+    //     $today = Carbon::now()->toDateString();
+
+    //     $today_date = Carbon::now()->translatedFormat('l, d F Y');
+
+    //     $payments = Payment::with('transaction.items')
+    //         ->whereDate('created_at', $today)
+    //         ->orderBy('created_at', 'desc')
+    //         ->get();
+
+    //     return Inertia::render('Dashboard/Transaction/Index', [
+    //         'payments' => $payments,
+    //         'today_date' => $today_date
+    //     ]);
+    // }
     
 
 
@@ -57,7 +75,7 @@ class TransactionController extends Controller
     public function updateToProcessed(Payment $payment)
     {
         $payment->update([
-            'payment_status' => 'diproses',
+            'payment_status' => 'selesai',
         ]);
 
         return back();
@@ -151,7 +169,9 @@ class TransactionController extends Controller
         $categories = Category::with(['products.category', 'products.extras'])->get();
 
         return Inertia::render('Landing/Menu', [
-            'categories' => $categories
+            'categories' => $categories,
+            'config' => Setting::latest()->first(),
+
         ]);
     }
 

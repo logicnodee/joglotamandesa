@@ -22,23 +22,6 @@ class ProductController extends Controller
         return Inertia::render('Dashboard/Product/Index');
     }
 
-    // public function fetchProducts(Request $request)
-    // {
-    //     $query = Product::query()->with('category')->orderBy('name', 'asc');
-
-    //     if ($request->search) {
-    //         $search = $request->search;
-    //         $query->where(function ($q) use ($search) {
-    //             $q->where('name', 'like', "%$search%");
-    //         });
-    //     }
-        
-
-    //     $perPage = $request->get('per_page', 10);
-    //     return $query->orderBy('name', 'asc')->paginate($perPage);
-    // }
-
-
     public function fetchProducts(Request $request)
     {
         $query = Product::with(['category', 'extras'])->orderBy('name', 'asc');
@@ -146,6 +129,8 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:products',
+            'description' => 'nullable|string|max:255',
+            'type' => 'required|in:food,beverage',
             'image' => 'nullable|mimetypes:image/jpeg,image/avif,image/png,image/heic,image/jpg,image/webp|max:10000',
             'price' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
@@ -178,9 +163,12 @@ class ProductController extends Controller
             ? $request->price - ($request->price * ($request->discount / 100))
             : $request->price;
 
+
         $product = Product::create([
             'id' => Str::uuid(),
             'name' => $validated['name'],
+            'description' => $validated['description'],
+            'type' => $validated['type'],
             'image' => $path,
             'price' => $validated['price'],
             'total_price' => $total_price,
@@ -219,6 +207,8 @@ class ProductController extends Controller
         $request->validate([
             'product_id' => 'required',
             'name' => 'required|string|max:255|unique:products,name,' . $id,
+            'description' => 'nullable|string|max:255',
+            'type' => 'required|in:food,beverage',
             'image' => 'nullable|mimetypes:image/jpeg,image/avif,image/png,image/heic,image/jpg,image/webp|max:10000',
             'price' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
@@ -256,6 +246,8 @@ class ProductController extends Controller
         }
 
         $product->name = $request->name;
+        $product->description = $request->description;
+        $product->type = $request->type;
         $product->price = $request->price;
         $product->discount = $request->discount ?? 0;
 
@@ -338,5 +330,27 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('dashboard.products')->with('success', 'Produk berhasil dihapus.');
+    }
+
+
+    public function checkStock()
+    {
+        $products = Product::select('id', 'name', 'stock', 'min_stock', 'is_stock_available')
+            ->whereColumn('stock', '<=', 'min_stock')
+            ->where('is_stock_available', 0)
+            ->get();
+
+        return response()->json($products);
+    }
+
+    public function deactivate(Product $product)
+    {
+        $product->update(['is_stock_available' => 1]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Produk berhasil dinonaktifkan',
+            'product' => $product,
+        ]);
     }
 }

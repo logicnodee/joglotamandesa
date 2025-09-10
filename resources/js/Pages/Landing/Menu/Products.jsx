@@ -1,9 +1,8 @@
 import { useCartStore } from "@/Store/CartStore";
 import clsx from "clsx";
-import { BiPlus } from "react-icons/bi";
 
-const Products = ({ filteredProducts, formatRupiah }) => {
-    const { handleAddToCart, cartItems } = useCartStore();
+const Products = ({ categories, formatRupiah, categoryRefs }) => {
+    const { cartItems } = useCartStore();
 
     const getTotalCartQuantity = (productId) => {
         return cartItems
@@ -20,107 +19,152 @@ const Products = ({ filteredProducts, formatRupiah }) => {
     };
 
     return (
-        <div className={clsx("overflow-x-hidden")}>
-            {/* produk */}
-            <div className="relative">
-                <div
-                    className={clsx(
-                        "mt-5 grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-2"
-                    )}
-                >
-                    {filteredProducts.map((product, i) => (
-                        <div
-                            key={i}
-                            className="p-4 rounded-md border w-full  bg-white hover:shadow-md flex md:flex-col gap-2.5"
-                        >
-                            <div className="w-[35vw] h-full md:h-[25vh] overflow-hidden flex items-center justify-center rounded-md md:w-full md:mb-2">
-                                <img
-                                    src={`/storage/${product.image}`}
-                                    alt={product.name}
-                                    loading="lazy"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <div className="flex flex-col justify-between md:justify-start h-full md:h-max w-full">
-                                <h2 className="text-sm font-bold text-black">
-                                    {product.name}
-                                </h2>
-                                <div className="flex flex-nowrap overflow-x-auto items-center gap-1.5">
-                                    {product.extras.map((extra, idx) => (
-                                        <div
-                                            key={idx}
-                                            className="bg-neutral-100 text-black text-xs px-5 py-1.5"
-                                        >
-                                            {extra.name}
-                                        </div>
-                                    ))}
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                    {product.is_stock_available == 1 ||
-                                    getRemainingStock(product) <= 0 ? (
-                                        <p className="text-red-500 text-xs">
-                                            Tidak Tersedia
-                                        </p>
-                                    ) : (
-                                        <p className="text-gray-400 text-xs">
-                                            ({getRemainingStock(product)})
-                                            Tersedia
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="flex md:flex-col items-center md:items-start justify-between w-full">
-                                    <p className="text-sm font-bold text-black md:mb-3">
-                                        {product.discount ? (
-                                            <>
-                                                <span className="line-through mr-1">
-                                                    {formatRupiah(
-                                                        product.price
-                                                    )}
-                                                </span>
-                                                <span className="text-green-600 font-bold">
-                                                    {formatRupiah(
-                                                        product.total_price
-                                                    )}
-                                                </span>
-                                            </>
-                                        ) : (
-                                            formatRupiah(product.price)
-                                        )}
-                                    </p>
-
-                                    <button
-  type="button"
-  disabled={getTotalCartQuantity(product.id) >= product.stock}
-  onClick={() => {
-    // buka modal jika VARIAN aktif (=== 0 menurut Anda) atau jika ada extras
-    if (
-      product.is_serving_temperature_on === 0 ||
-      (Array.isArray(product.extras) && product.extras.length > 0)
-    ) {
-      useCartStore.getState().openProductModal(product);
-    } else {
-      // langsung add
-      useCartStore.getState().handleAddToCart(product, { note: "", extraId: null });
-    }
-  }}
-  className={clsx(
-    "px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-center md:self-end transition",
-    getTotalCartQuantity(product.id) >= product.stock
-      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-      : "bg-green-700 text-white hover:bg-green-600"
-  )}
->
-  Tambah ke Keranjang
-</button>
-
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+        <div className="w-full pb-32 md:pb-10">
+            <div className="w-full relative h-[280px] md:h-[200px] rounded-xl overflow-hidden flex items-center justify-center mb-10">
+                <div className="absolute inset-0 bg-redbrown/50 p-7 md:px-20">
+                    <h1 className="text-3xl font-bold text-white">
+                        Our Menues
+                    </h1>
+                    <p className="text-base font-regular text-white">
+                        Discover a selection of coffee, food, and beverages
+                        crafted with passion. From classic favorites to unique
+                        creations, each product is made to give you the perfect
+                        balance of taste, comfort, and experience.{" "}
+                    </p>
                 </div>
+                <img
+                    src="/assets/landing/1.webp"
+                    className="w-full object-cover"
+                    alt=""
+                />
             </div>
+            {categories.map((category) => (
+                <div
+                    key={category.id}
+                    id={category.category_name}
+                    ref={categoryRefs.current[category.category_name]}
+                    className="mb-12 scroll-mt-32 md:w-full"
+                >
+                    {category.products.length > 0 && (
+                        <>
+                            <h2 className="text-2xl font-bold mb-6 text-black uppercase">
+                                {category.category_name}
+                            </h2>
+
+                            <div className="grid md:grid-cols-2 w-full md:gap-6 gap-2.5">
+                                {category.products.map((product) => (
+                                    <div
+                                        key={product.id}
+                                        className="lg:flex md:inline flex md:items-start items-center gap-4"
+                                    >
+                                        <img
+                                            src={`/storage/${product.image}`}
+                                            alt={product.name}
+                                            className="md:w-[150px] md:h-[150px] w-[100px] h-[100px] shrink-0 object-cover rounded-md"
+                                        />
+                                        <div className="w-full md:w-auto">
+                                            <h3 className="text-xl font-bold">
+                                                {product.name}
+                                            </h3>
+                                            
+                                            
+                                            <div className="flex md:flex-col items-center md:items-start justify-between w-full">
+                                                <p className="text-base font-regular text-black md:mb-3">
+                                                    {product.discount ? (
+                                                        <>
+                                                            <span className="line-through mr-1 text-sm text-red-600">
+                                                                {formatRupiah(
+                                                                    product.price
+                                                                )}
+                                                            </span>
+                                                            <span className="font-bold">
+                                                                {formatRupiah(
+                                                                    product.total_price
+                                                                )}
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        formatRupiah(
+                                                            product.price
+                                                        )
+                                                    )}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex items-center justify-between">
+                                                {product.is_stock_available ==
+                                                    1 ||
+                                                getRemainingStock(product) <=
+                                                    0 ? (
+                                                    <p className="text-red-500 text-xs">
+                                                        Tidak Tersedia
+                                                    </p>
+                                                ) : (
+                                                    <p className="text-gray-400 text-xs">
+                                                        (
+                                                        {getRemainingStock(
+                                                            product
+                                                        )}
+                                                        ) Tersedia
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                disabled={
+                                                    getTotalCartQuantity(
+                                                        product.id
+                                                    ) >= product.stock
+                                                }
+                                                onClick={() => {
+                                                    if (
+                                                        product.is_serving_temperature_on ===
+                                                            0 ||
+                                                        (Array.isArray(
+                                                            product.extras
+                                                        ) &&
+                                                            product.extras
+                                                                .length > 0)
+                                                    ) {
+                                                        useCartStore
+                                                            .getState()
+                                                            .openProductModal(
+                                                                product
+                                                            );
+                                                    } else {
+                                                        // langsung add
+                                                        useCartStore
+                                                            .getState()
+                                                            .handleAddToCart(
+                                                                product,
+                                                                {
+                                                                    note: "",
+                                                                    extraId:
+                                                                        null,
+                                                                }
+                                                            );
+                                                    }
+                                                }}
+                                                className={clsx(
+                                                    "px-3 py-2 rounded-xl text-xs mt-2 font-bold flex w-full items-center justify-center md:self-end transition",
+                                                    getTotalCartQuantity(
+                                                        product.id
+                                                    ) >= product.stock
+                                                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                                        : "bg-redbrown text-white hover:bg-redbrown"
+                                                )}
+                                            >
+                                                Tambah ke Keranjang
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
+            ))}
         </div>
     );
 };

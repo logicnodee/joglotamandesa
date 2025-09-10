@@ -1,26 +1,6 @@
 // stores/CartStore.js
 import { create } from "zustand";
-import Swal from "sweetalert2";
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  iconColor: "blue",
-  showConfirmButton: false,
-  showCloseButton: true,
-  timer: 3000,
-  timerProgressBar: true,
-  customClass: {
-    popup: "rounded-lg shadow-md bg-white px-3 py-3 flex items-center",
-    title: "text-sm font-medium text-blue-700 ml-2",
-    htmlContainer: "!text-xs font-normal text-gray-700",
-    closeButton: "text-gray-400 hover:text-gray-600",
-  },
-  didOpen: (toast) => {
-    toast.addEventListener("mouseenter", Swal.stopTimer);
-    toast.addEventListener("mouseleave", Swal.resumeTimer);
-  },
-});
+import { toast } from "react-hot-toast";
 
 const arraysEqual = (a = [], b = []) => {
   if (a.length !== b.length) return false;
@@ -95,10 +75,20 @@ export const useCartStore = create((set, get) => ({
       set({ cartItems: [...cartItems, newItem] });
     }
 
-    Toast.fire({
-      icon: "success",
-      title: "Berhasil",
-      text: "Item berhasil ditambahkan",
+    toast.success("Item berhasil ditambahkan", {
+      style: {
+        background: "#fff",
+        color: "#1e293b",
+        borderRadius: "8px",
+        padding: "12px 16px",
+        fontSize: "14px",
+        fontWeight: "500",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+      },
+      iconTheme: {
+        primary: "#2563eb",
+        secondary: "#fff",
+      },
     });
   },
 

@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { useToastStore } from "@/Store/ToastStore";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
 import { useMemo, useState } from "react";
@@ -18,6 +19,8 @@ const Index = ({ auth, categories }) => {
     };
 
     const isSelected = (id) => selectedIds.includes(id);
+
+    const {success, error} = useToastStore()
 
     const handleBulkDelete = () => {
          Swal.fire({
@@ -45,17 +48,10 @@ const Index = ({ auth, categories }) => {
                         preserveScroll: true,
                         onSuccess: () => {
                             setSelectedIds([]);
-                            Swal.fire({
+                            success.fire({
                                 title: "Berhasil!",
                                 text: "Data berhasil dihapus.",
-                                icon: "success",
-                                confirmButtonText: "OK",
-                                customClass: {
-                                    popup: "rounded-lg shadow",
-                                    title: "text-lg font-semibold",
-                                    confirmButton:
-                                        "bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700",
-                                },
+                                
                             });
                         },
                     }
@@ -87,11 +83,10 @@ const Index = ({ auth, categories }) => {
                 router.delete(route("dashboard.categories.destroy", id), {
                     preserveScroll: true,
                     onSuccess: () => {
-                        Swal.fire(
-                            "Terhapus!",
-                            "Data berhasil dihapus.",
-                            "success"
-                        );
+                        success.fire({
+                            title: "Berhasil!",
+                                text: "Data berhasil dihapus.",
+                    });
                     },
                 });
             }
@@ -128,12 +123,12 @@ const Index = ({ auth, categories }) => {
                         <h1 className="text-xl font-medium text-black">Kategori Produk</h1>
                         <Link
                             href={route("dashboard.categories.add")}
-                            className="text-xs font-bold text-white bg-black px-5 py-2 rounded-3xl"
+                            className="text-xs font-regular text-white bg-indigo-700 px-5 py-2 rounded-3xl"
                         >
                             Buat baru
                         </Link>
                     </div>
-                    <div className="w-full h-full border-y">
+                    <div className="w-full h-full">
                         {/* Heading */}
                         <div className="flex md:flex-row flex-col md:items-center md:justify-between p-5 ">
                             <div className="flex items-center gap-3 md:mb-0 mb-2">
@@ -176,7 +171,7 @@ const Index = ({ auth, categories }) => {
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        className="py-1.5 bg-transparent text-sm w-full font-normal text-black outline-none"
+                                        className="py-1.5 bg-transparent border px-3 rounded-xl text-sm w-full font-normal text-black outline-none"
                                         placeholder="Search.."
                                         autoComplete="off"
                                     />
@@ -188,22 +183,22 @@ const Index = ({ auth, categories }) => {
                             {/* table */}
                             <table className="w-full">
                                 <tr className="">
-                                    <th className="border border-neutral-100 py-3 text-center px-3 text-sm font-medium text-black">
+                                    <th className=" py-3 text-center px-3 text-sm font-medium text-black">
                                         {""}
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className=" py-3 text-start px-3 text-sm font-medium text-black">
                                         #
                                     </th>
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className=" py-3 text-start px-3 text-sm font-medium text-black">
                                         Kategori Produk
                                     </th>
                                     
-                                    <th className="border border-neutral-100 py-3 text-start px-3 text-sm font-medium text-black">
+                                    <th className=" py-3 text-start px-3 text-sm font-medium text-black">
                                         Action
                                     </th>
                                 </tr>
                                 {paginatedCategories?.map((category, i) => (
-                                    <tr key={i} className="">
+                                    <tr key={i} className="border-b">
                                         <td className=" capitalize py-3 text-center px-3 text-sm font-normal text-black">
                                             <input
                                                 type="checkbox"

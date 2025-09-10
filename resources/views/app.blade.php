@@ -4,9 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
-        <title inertia>{{ config('app.name', 'Coffee') }}</title>
+        <title inertia>{{ config('app.name', 'Cinnamon') }}</title>
 
-        <meta property="og:title" content="Point of Sales - Nexiro " />
+        <meta property="og:title" content="Cinnamon - Coffee & Eatery " />
 <meta property="og:description" content="Digital Solution For Point Of Sales" />
 <meta property="og:url" content="https://coffee.nexvitation.com" />
 <meta property="og:type" content="website" />
@@ -30,7 +30,7 @@
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
         @inertiaHead
     </head>
-    <body class="font-sans antialiased">
+    <body class=" antialiased">
         @inertia
 
         <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-W54RCRX52yya0oBf"></script>

@@ -1,30 +1,30 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import BackButton from "@/Layouts/Components/BackButton";
+import { useToastStore } from "@/Store/ToastStore";
 import { Head, useForm } from "@inertiajs/react";
+import { PiBowlFood } from "react-icons/pi";
 import Swal from "sweetalert2";
 const Index = ({ auth, categories }) => {
     const { data, setData, post, processing, reset } = useForm({
         category_name: "",
     });
 
+    const {success, error} = useToastStore()
+
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route("dashboard.categories.store"), {
             onSuccess: () => {
-                Swal.fire({
-                    icon: "success",
+                success.fire({
                     title: "Berhasil!",
                     text: "Kategori Produk berhasil ditambahkan.",
-                    confirmButtonColor: "#10B981",
                 });
                 reset();
             },
             onError: () => {
-                Swal.fire({
-                    icon: "error",
+                error.fire({
                     title: "Gagal!",
                     text: "Periksa kembali data yang Anda masukkan.",
-                    confirmButtonColor: "#EF4444",
                 });
             },
         });
@@ -50,37 +50,39 @@ const Index = ({ auth, categories }) => {
                         </h1>
                         <div className="flex items-center gap-1 mt-2">
                             {categories.map((category, i) => (
-                                <span key={i} className="bg-blue-50 border border-blue-600 text-blue-700 px-4 py-1 rounded text-xs">
+                                <span key={i} className="bg-redbrown/20 border border-redbrown text-redbrown px-4 py-1 rounded text-xs">
                                     {category.category_name}
                                 </span>
                             ))}
                         </div>
                     </div>
                     <form onSubmit={handleSubmit} className="space-y-2">
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="category_name"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Kategori Produk
+                                <PiBowlFood />
                             </label>
                             <input
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="category_name"
                                 name="category_name"
                                 autoComplete="off"
+                                autoFocus
+                                placeholder="Kategori.."
                                 value={data.category_name}
                                 onChange={(e) =>
                                     setData("category_name", e.target.value)
                                 }
                             />
                         </div>
-                        <div className="">
+                        <div className="w-full">
                             <button
                                 disabled={processing}
-                                className="text-xs font-bold text-white bg-blue-700 px-5 py-2 rounded-3xl"
+                                className="text-sm w-full font-bold text-white bg-redbrown px-5 py-2.5 rounded-xl"
                             >
                                 Submit
                             </button>

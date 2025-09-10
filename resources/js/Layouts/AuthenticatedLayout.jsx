@@ -1,72 +1,40 @@
-import { usePage } from "@inertiajs/react";
-import { useEffect, useState } from "react";
+import { Link, usePage } from "@inertiajs/react";
 import Header from "./Components/Header";
-import clsx from "clsx";
 import Sidebar from "./Components/Sidebar";
-import Swal from "sweetalert2";
 import useSidebarStore from "@/Store/SidebarStore";
-import Pusher from "pusher-js";
-import Echo from "laravel-echo";
+import axios from "axios";
+import { useEffect, useState } from "react";
 
 export default function AuthenticatedLayout({ children }) {
     const user = usePage().props.auth.user;
 
-    const name = "Cinamon";
+    const name = "Cinnamon";
 
     const { isSidebarClosed, toggleSidebar } = useSidebarStore();
 
-    const [message, setMessage] = useState("");
-    const [hasNewNotification, setHasNewNotification] = useState(false);
+    const [lowStockProducts, setLowStockProducts] = useState([]);
 
     useEffect(() => {
-        window.Pusher = Pusher;
-
-        window.Echo = new Echo({
-            broadcaster: "pusher",
-            key: import.meta.env.VITE_PUSHER_APP_KEY,
-            cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
-            forceTLS: true,
-            encrypted: true,
+        axios.get("/api/check/stock").then((res) => {
+            setLowStockProducts(res.data);
         });
-
-        const channel = window.Echo.channel("payment-channel");
-
-        channel.listen(".payment-success", (e) => {
-            const newMessage = `Transaksi baru atas nama ${e.nama_pelanggan}!`;
-            setMessage(newMessage);
-            setHasNewNotification(true);
-
-            Swal.fire({
-                title: "🚀 Transaksi Baru Diterima!",
-                html: `<strong>${newMessage}</strong>`,
-                icon: "success",
-                background: "#f0f9ff",
-                color: "#333",
-                showConfirmButton: true,
-                confirmButtonText: "Lihat Detail",
-                customClass: {
-                    popup: "rounded-xl shadow-lg border border-blue-200",
-                    title: "text-lg font-semibold",
-                    confirmButton:
-                        "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md",
-                },
-                timer: 5000,
-                timerProgressBar: true,
-            });
-        });
-
-        return () => {
-            window.Echo.leave("payment-channel");
-        };
     }, []);
 
+    const handleUpdate = async (product, e) => {
+        e.preventDefault();
+        try {
+            await axios.post(`/api/products/${product.id}/deactivate`);
+            setLowStockProducts((prev) =>
+                prev.filter((p) => p.id !== product.id)
+            );
+        } catch (err) {
+            console.error(err);
+        }
+    };
+    
+
     return (
-        <div
-            className={clsx(
-                "relative overflow-x-hidden md:min-h-screen min-h-screen  lg:grid grid-cols-1 gap-3 max-w-screen-sm md:max-w-full bg-neutral-50 transition-all duration-1000",
-                isSidebarClosed ? "md:pl-14 lg:pl-16" : "md:pl-52 lg:pl-60"
-            )}
-        >
+        <div className="w-full h-screen overflow-hidden flex bg-gray-200/50">
             <Sidebar
                 name={name}
                 user={user}
@@ -74,20 +42,54 @@ export default function AuthenticatedLayout({ children }) {
                 toggleSidebar={toggleSidebar}
             />
 
-            <div className="bg-transparent lg:min-h-[50vh]">
+            <div className="bg-transparent h-screen overflow-y-auto w-full">
                 <Header
                     name={name}
                     user={user}
                     isSidebarClosed={isSidebarClosed}
-                    isNewMessageReceive={hasNewNotification}
-                    onNotificationRead={() => setHasNewNotification(false)}
                 />
-                <div className="px-5 md:px-10">
-                    {children}
-                </div>
+                <div className="px-5">{children}</div>
             </div>
 
-            {/* <BottomNav isDarkMode={isDarkMode} /> */}
+            {lowStockProducts.length > 0 && (
+                <div className="fixed right-5 bottom-5 w-[350px] bg-white rounded-xl shadow-xl p-4 space-y-2">
+                    {lowStockProducts.map((product) => (
+                        <div
+                            key={product.id}
+                            className="flex items-center justify-between border-b pb-2 last:border-b-0"
+                        >
+                            <div className="flex items-start gap-2">
+                                <div className="w-10 h-10 flex items-center justify-center overflow-hidden rounded-xl bg-gray-100">
+                                    <img
+                                        src="/assets/cinamon-logo.png"
+                                        alt="Logo"
+                                    />
+                                </div>
+                                <h1 className="text-sm font-bold text-black">
+                                    {product.name}
+                                    <span className="block text-sm font-bold text-red-800">
+                                        Stok Tersisa {product.stock}
+                                    </span>
+                                </h1>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Link
+                                    className="text-xs font-normal bg-indigo-700 text-white px-2 py-1 rounded-xl"
+                                    href={route("dashboard.products.edit", product.id)}
+                                >
+                                    Update
+                                </Link>
+                                <button
+                                    className="text-xs font-normal bg-red-700 text-white px-2 py-1 rounded-xl"
+                                    onClick={(e) => handleUpdate(product, e)}
+                                >
+                                    Nonaktifkan
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

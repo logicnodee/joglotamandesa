@@ -1,9 +1,11 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import BackButton from "@/Layouts/Components/BackButton";
+import { useToastStore } from "@/Store/ToastStore";
 import { Head, useForm } from "@inertiajs/react";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
-import { PiEye, PiEyeClosed } from "react-icons/pi";
+import { BiKey, BiLock, BiTag, BiUser } from "react-icons/bi";
+import { PiBaseballHelmet, PiEye, PiEyeClosed } from "react-icons/pi";
 import Swal from "sweetalert2";
 const Index = ({ auth }) => {
     const [showPassword, setShowPassword] = useState(false);
@@ -27,25 +29,24 @@ const Index = ({ auth }) => {
         }
     }, [data.password]);
 
+        const { success, error } = useToastStore();
+    
+
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route("dashboard.users.store"), {
             onSuccess: () => {
-                Swal.fire({
-                    icon: "success",
-                    title: "Berhasil!",
-                    text: "User berhasil ditambahkan.",
-                    confirmButtonColor: "#10B981",
-                });
+                success.fire({
+                                title: "Berhasil",
+                                text: "Data berhasil ditambahkan",
+                            });
                 reset();
             },
             onError: () => {
-                Swal.fire({
-                    icon: "error",
-                    title: "Gagal!",
-                    text: "Periksa kembali data yang Anda masukkan.",
-                    confirmButtonColor: "#EF4444",
-                });
+                error.fire({
+                                title: "Kesalahan",
+                                text: "Periksa kembali data yang anda masukkan!",
+                            });
             },
         });
     };
@@ -59,46 +60,49 @@ const Index = ({ auth }) => {
                         <BackButton link={"dashboard.users"} />
 
                         <h1 className="text-xl font-bold text-black mt-2">
-                            Tambah User
+                            Tambah Data pengguna
                         </h1>
                         <p className="text-xs font-normal text-black">
                             Masukkan informasi pada formulir berikut
                         </p>
                     </div>
                     <form onSubmit={handleSubmit} className="space-y-2">
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="name"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Nama
+                                <BiUser />
                             </label>
                             <input
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="name"
                                 name="name"
+                                placeholder="Nama Lengkap.."
                                 autoComplete="off"
+                                autoFocus
                                 value={data.name}
                                 onChange={(e) =>
                                     setData("name", e.target.value)
                                 }
                             />
                         </div>
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="username"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Username
+                                <BiTag />
                             </label>
                             <input
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="username"
                                 name="username"
+                                placeholder="Username.."
                                 autoComplete="off"
                                 value={data.username}
                                 onChange={(e) =>
@@ -106,26 +110,26 @@ const Index = ({ auth }) => {
                                 }
                             />
                         </div>
-                        <div className="relative">
+                        <div className={clsx("flex items-center gap-3 border px-3 py-1.5 rounded-xl relative", passwordError
+                                            ? "border-red-500"
+                                            : "border-gray-300")}>
                             <label
                                 htmlFor="password"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Password
+                                <BiKey />
                             </label>
-                            <div className="relative">
+                            <div className="relative w-full">
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     className={clsx(
-                                        "w-full border rounded-md py-2.5 px-2 pr-10 text-sm font-normal text-black",
-                                        passwordError
-                                            ? "border-red-500"
-                                            : "border-gray-300"
+                                        "w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                     )}
                                     required
                                     id="password"
                                     name="password"
                                     autoComplete="off"
+                                    placeholder="Password.."
                                     value={data.password}
                                     onChange={(e) =>
                                         setData("password", e.target.value)
@@ -146,44 +150,46 @@ const Index = ({ auth }) => {
                                     )}
                                 </button>
                             </div>
-                            {passwordError && (
-                                <p className="text-xs text-red-500 mt-1 animate-fade-in">
+                            
+                        </div>
+
+                        {passwordError && (
+                                <p className="text-sm text-red-700 mt-1 animate-fade-in">
                                     {passwordError}
                                 </p>
                             )}
-                        </div>
 
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="department"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Divisi
+                                <PiBaseballHelmet />
                             </label>
                             <input
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="department"
                                 name="department"
                                 autoComplete="off"
-                                placeholder="ex. Kasir, Owner, Barista"
+                                placeholder="Kasir, Owner.."
                                 value={data.department}
                                 onChange={(e) =>
                                     setData("department", e.target.value)
                                 }
                             />
                         </div>
-                        <div>
+                        <div className="flex items-center gap-3 border px-3 py-1.5 rounded-xl">
                             <label
                                 htmlFor="role"
-                                className="text-sm font-medium text-black mb-2 block"
+                                className="text-sm font-medium text-black block"
                             >
-                                Role
+                                <BiLock />
                             </label>
                             <select
                                 type="text"
-                                className="w-full border rounded-md py-2.5 px-2 text-sm font-normal text-black"
+                                className="w-full border-none rounded-md py-2.5 px-2 text-sm font-normal text-black placeholder:text-black outline-none"
                                 required
                                 id="role"
                                 name="role"
@@ -200,10 +206,10 @@ const Index = ({ auth }) => {
                                 </option>
                             </select>
                         </div>
-                        <div className="">
+                        <div className="w-full">
                             <button
                                 disabled={processing}
-                                className="text-xs font-bold text-white bg-blue-700 px-5 py-2 rounded-3xl"
+                                className="text-sm w-full font-bold text-white bg-redbrown px-5 py-2.5 rounded-xl"
                             >
                                 Submit
                             </button>

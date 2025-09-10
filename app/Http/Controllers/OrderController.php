@@ -6,11 +6,13 @@ use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 // use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Midtrans\Config;
@@ -36,6 +38,8 @@ class OrderController extends Controller
             'items.*.note' => 'nullable|string',
             'items.*.extras' => 'nullable|array',
         ]);
+
+
 
         try {
             // jalankan seluruh DB-critical logic di transaction untuk mencegah race
@@ -165,10 +169,10 @@ class OrderController extends Controller
 
                     $selectedExtraNames = array_unique($selectedExtraNames);
 
-// gabungkan nama extra jadi string (atau null kalau kosong)
-$extraNamesStr = !empty($selectedExtraNames)
-    ? implode(', ', $selectedExtraNames)
-    : null;
+                    // gabungkan nama extra jadi string (atau null kalau kosong)
+                    $extraNamesStr = !empty($selectedExtraNames)
+                        ? implode(', ', $selectedExtraNames)
+                        : null;
 
                     $unit_price = $prod->total_price ?? $prod->price;
                     $total_price = $unit_price * $qty;
@@ -192,6 +196,18 @@ $extraNamesStr = !empty($selectedExtraNames)
                     ];
                 } // end foreach items request
 
+                $setting = Setting::latest()->first();
+
+                // konversi ke angka
+                $serviceFee = $setting ? floatval($setting->biaya_layanan) : 0;
+                $taxRate = $setting ? floatval($setting->pajak_transaksi) : 0;
+
+                // hitung pajak
+                $taxAmount = $subtotal * ($taxRate / 100);
+
+                // tambahkan biaya layanan + pajak ke subtotal
+                $subtotalWithFeeAndTax = $subtotal + $serviceFee + $taxAmount;
+
                 // buat transaction
                 $transaction = Transaction::create([
                     'nama_pelanggan' => $request->nama_pelanggan,
@@ -200,6 +216,10 @@ $extraNamesStr = !empty($selectedExtraNames)
                     'metode_pembayaran' => 'transfer',
                     'jenis_pesanan' => $request->jenis_pesanan,
                     'subtotal' => $subtotal,
+                    'persentase_pajak' => $taxRate,
+                    'tax' => $taxAmount,
+                    'fee' => $serviceFee,
+                    'total_pembayaran' => $subtotalWithFeeAndTax,
                 ]);
 
                 // prepare items untuk insert (batch)
@@ -216,6 +236,7 @@ $extraNamesStr = !empty($selectedExtraNames)
                         'product_id' => $t['product']->id,
                         'name' => $t['product']->name,
                         'image' => $t['product']->image,
+                        'type' => $t['product']->type,
                         'kategori' => optional($t['product']->category)->category_name ?? '-',
                         'quantity' => $t['quantity'],
                         'price' => $t['product']->price,
@@ -250,7 +271,24 @@ $extraNamesStr = !empty($selectedExtraNames)
                         DB::table('products')->where('id', $pid)->update(['is_stock_available' => 1]);
                     }
                 }
+                // Tambahkan biaya layanan & pajak ke itemsForMidtrans agar konsisten dengan subtotal
+                if ($serviceFee > 0) {
+                    $itemsForMidtrans[] = [
+                        'id' => 'SERVICE_FEE',
+                        'price' => $serviceFee,
+                        'quantity' => 1,
+                        'name' => 'Biaya Layanan',
+                    ];
+                }
 
+                if ($taxAmount > 0) {
+                    $itemsForMidtrans[] = [
+                        'id' => 'TAX',
+                        'price' => $taxAmount,
+                        'quantity' => 1,
+                        'name' => 'Pajak Transaksi',
+                    ];
+                }
                 // buat Payment record (midtrans token akan di-generate setelah commit)
                 Payment::create([
                     'transaction_id' => $transaction->id,
@@ -262,7 +300,7 @@ $extraNamesStr = !empty($selectedExtraNames)
                 return [
                     'transaction_id' => $transaction->id,
                     'itemsForMidtrans' => $itemsForMidtrans,
-                    'subtotal' => $subtotal,
+                    'subtotal' => $subtotalWithFeeAndTax,
                 ];
             }); // end DB::transaction
 
@@ -356,6 +394,14 @@ $extraNamesStr = !empty($selectedExtraNames)
                     'message' => 'Transaksi baru atas nama ' . $transaction->nama_pelanggan,
                 ]);
             }
+
+            $response = Http::asForm()->post('https://api.pushover.net/1/messages.json', [
+                'token'   => env('PUSHOVER_TOKEN'),
+                'user'    => env('PUSHOVER_USER'),
+                'title'   => 'Transaksi Baru 🚀',
+                'message' => 'Transaksi atas nama ' . $transaction->nama_pelanggan . ' telah berhasil dibayar.',
+            ]);
+
             return response()->noContent();
         }
 
@@ -412,6 +458,9 @@ $extraNamesStr = !empty($selectedExtraNames)
         });
     }
 
+    public function midtransFinish(){
+        return Inertia::render('Landing/Finish');
+    }
 
     public function history($transactionId)
     {

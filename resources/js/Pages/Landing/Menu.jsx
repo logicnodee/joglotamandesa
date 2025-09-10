@@ -1,8 +1,7 @@
 import { Head, router, useForm } from "@inertiajs/react";
 import clsx from "clsx";
-import { useEffect, useMemo, useState } from "react";
-import { BiCart, BiSearch } from "react-icons/bi";
-import Swal from "sweetalert2";
+import React, { useEffect, useRef, useState } from "react";
+import { toast } from "react-hot-toast";
 
 import { useCartStore } from "@/Store/CartStore";
 import Products from "./Menu/Products";
@@ -10,12 +9,50 @@ import LandingFooter from "./Menu/LandingFooter";
 import Carts from "./Menu/Carts";
 import axios from "axios";
 import ProductOptionModal from "./Menu/ProductOptionModal";
+import LandingGuest from "@/Layouts/LandingGuest";
 
-const Menu = ({ categories }) => {
-    const { cartItems, toggleCustomerDetails } = useCartStore();
+const Menu = ({ categories, config }) => {
+    const { cartItems } = useCartStore();
 
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [activeCategory, setActiveCategory] = useState(null);
+    const categoryRefs = useRef({});
+
+    // simpan ref tiap kategori
+    useEffect(() => {
+        categoryRefs.current = categories.reduce((acc, ctg) => {
+            acc[ctg.category_name] =
+                acc[ctg.category_name] || React.createRef();
+            return acc;
+        }, {});
+    }, [categories]);
+
+    // observer untuk update activeCategory
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        setActiveCategory(entry.target.id);
+                    }
+                });
+            },
+            { rootMargin: "-30% 0px -60% 0px", threshold: 0.1 }
+        );
+
+        Object.values(categoryRefs.current).forEach((ref) => {
+            if (ref.current) observer.observe(ref.current);
+        });
+
+        return () => observer.disconnect();
+    }, [categories]);
+
+    const handleClick = (id) => {
+        setActiveCategory(id);
+        categoryRefs.current[id]?.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    };
 
     const { data, setData } = useForm({
         website: "",
@@ -38,16 +75,24 @@ const Menu = ({ categories }) => {
             !data.jenis_pesanan ||
             data.items.length === 0
         ) {
-            Swal.fire({
-                toast: true,
-                position: "top-right",
-                icon: "warning",
-                title: "Oops...",
-                text: "Pastikan semua data terisi dan keranjang tidak kosong!",
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true,
-            });
+            toast.error(
+                "Pastikan semua data terisi dan keranjang tidak kosong",
+                {
+                    style: {
+                        background: "#fff",
+                        color: "#1e293b",
+                        borderRadius: "8px",
+                        padding: "12px 16px",
+                        fontSize: "14px",
+                        fontWeight: "500",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    },
+                    iconTheme: {
+                        primary: "#dc2626",
+                        secondary: "#fff",
+                    },
+                }
+            );
             return;
         }
 
@@ -66,14 +111,20 @@ const Menu = ({ categories }) => {
 
             window.snap.pay(snapToken, {
                 onSuccess: async function () {
-                    Swal.fire({
-                        toast: true,
-                        position: "top-right",
-                        icon: "success",
-                        title: "Pembayaran berhasil!",
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true,
+                    toast.success("Pembayaran Berhasil!!", {
+                        style: {
+                            background: "#fff",
+                            color: "#1e293b",
+                            borderRadius: "8px",
+                            padding: "12px 16px",
+                            fontSize: "14px",
+                            fontWeight: "500",
+                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                        },
+                        iconTheme: {
+                            primary: "#2563eb",
+                            secondary: "#fff",
+                        },
                     });
                     setData("website", "");
                     setData("nama_pelanggan", "");
@@ -82,32 +133,44 @@ const Menu = ({ categories }) => {
                     setData("items", []);
                     setIsLoading(false);
 
-                    router.get(route("order.history", { id: transaction_id }));
-
+                    router.get(route("midtrans.finish"));
                 },
                 onPending: async function () {
-                    Swal.fire({
-                        toast: true,
-                        position: "top-right",
-                        icon: "error",
-                        title: "Pembayaran gagal, order dibatalkan!",
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true,
+                    toast.error("Pembayaran gagal, order dibatalkan!", {
+                        style: {
+                            background: "#fff",
+                            color: "#1e293b",
+                            borderRadius: "8px",
+                            padding: "12px 16px",
+                            fontSize: "14px",
+                            fontWeight: "500",
+                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                        },
+                        iconTheme: {
+                            primary: "#dc2626",
+                            secondary: "#fff",
+                        },
                     });
+
                     await axios.post(`/orders/${transaction_id}/cancel`);
                     setIsLoading(false);
                 },
                 onError: async function () {
                     await axios.post(`/orders/${transaction_id}/cancel`);
-                    Swal.fire({
-                        toast: true,
-                        position: "top-right",
-                        icon: "error",
-                        title: "Terjadi kesalahan, order dibatalkan!",
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true,
+                    toast.error("Pembayaran gagal, order dibatalkan!", {
+                        style: {
+                            background: "#fff",
+                            color: "#1e293b",
+                            borderRadius: "8px",
+                            padding: "12px 16px",
+                            fontSize: "14px",
+                            fontWeight: "500",
+                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                        },
+                        iconTheme: {
+                            primary: "#dc2626",
+                            secondary: "#fff",
+                        },
                     });
                     setIsLoading(false);
                 },
@@ -120,25 +183,36 @@ const Menu = ({ categories }) => {
             setIsLoading(false);
 
             if (error.response && error.response.status === 400) {
-                Swal.fire({
-                    toast: true,
-                    position: "top-right",
-                    icon: "error",
-                    title: "Sorry!",
-                    text: error.response.data.message,
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
+                toast.error(error.response.data.message, {
+                    style: {
+                        background: "#fff",
+                        color: "#1e293b",
+                        borderRadius: "8px",
+                        padding: "12px 16px",
+                        fontSize: "14px",
+                        fontWeight: "500",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    },
+                    iconTheme: {
+                        primary: "#dc2626",
+                        secondary: "#fff",
+                    },
                 });
             } else {
-                Swal.fire({
-                    toast: true,
-                    position: "top-right",
-                    icon: "error",
-                    title: "Terjadi kesalahan saat memproses order!",
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
+                toast.error("Terjadi kesalahan saat memproses order!", {
+                    style: {
+                        background: "#fff",
+                        color: "#1e293b",
+                        borderRadius: "8px",
+                        padding: "12px 16px",
+                        fontSize: "14px",
+                        fontWeight: "500",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    },
+                    iconTheme: {
+                        primary: "#dc2626",
+                        secondary: "#fff",
+                    },
                 });
             }
         }
@@ -152,148 +226,50 @@ const Menu = ({ categories }) => {
         }).format(number);
     };
 
-    const allProducts = useMemo(() => {
-        return categories.flatMap((category) =>
-            category.products.map((product) => ({
-                ...product,
-                category: category.category_name,
-            }))
-        );
-    }, [categories]);
-
-    const filteredProducts = useMemo(() => {
-        return allProducts.filter((product) => {
-            const matchName = product.name
-                .toLowerCase()
-                .includes(searchTerm.toLowerCase());
-            const matchCategory =
-                !selectedCategory || product.category === selectedCategory;
-            return matchName && matchCategory;
-        });
-    }, [searchTerm, selectedCategory, allProducts]);
-
-
     return (
-        <>
+        <LandingGuest>
             <Head title="Menu" />
-
-            <nav
-                className={clsx(
-                    "fixed top-0 py-4 left-0 right-0 bg-white z-50 transition-transform duration-300"
-                )}
-            >
-                <div className="flex items-center justify-between border-b px-4 pr-6 lg:pr-20 pb-4 md:px-10 lg:px-20">
-                    <h1 className="text-sm font-bold text-black">Cinamon</h1>
-                    <div className="flex items-center gap-5">
-                        <form className="pl-3 pr-2 shadow bg-neutral-50 flex items-center rounded-md gap-2">
-                            <label htmlFor="search">
-                                <BiSearch width={8} height={8} />
-                            </label>
-                            <input
-                                type="text"
-                                id="search"
-                                className="py-1.5 bg-transparent text-sm w-full font-normal text-black outline-none"
-                                placeholder="Cari produk.."
-                                autoComplete="off"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </form>
-                        <button
-                            type="button"
-                            onClick={toggleCustomerDetails}
-                            className="text-xl relative group"
-                        >
-                            <BiCart />
-
-                            <div className="absolute w-5 h-5 text-xs font-medium rounded-full bg-green-600 text-white flex items-center justify-center -top-3 -right-4">
-                                {cartItems.length}
-                            </div>
-                        </button>
-                    </div>
-                </div>
-
-                <div className={clsx("flex mb-5 lg:mb-0 px-4 md:px-10 lg:px-20 pt-4 ")}>
-                    <h1 className="text-xl md:mb-0 lg:text-3xl font-bold text-black">
-                        Daftar Menu{" "}
-                        <span className="block text-xs font-normal">
-                            Klik produk untuk menambahkan ke keranjang
-                        </span>
-                    </h1>
-                </div>
-
-                <div className="flex items-center md:justify-between gap-1 mt-2 overflow-x-auto px-4 md:px-10 lg:px-20">
-                    {/* Tombol tampilkan semua */}
-                    <div className="hidden md:inline">
-                        <span className="text-sm font-bold text-black">
-                            Filter
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                        <button
-                            type="button"
-                            className={clsx(
-                                "text-xs md:text-sm px-5 md:px-5 py-2 rounded-2xl text-nowrap shrink-0",
-                                selectedCategory === null
-                                    ? "bg-green-50  text-green-700 border font-bold border-green-700"
-                                    : "bg-white text-neutral-700 border font-normal border-neutral-200"
-                            )}
-                            onClick={() => setSelectedCategory(null)}
-                        >
-                            Semua
-                        </button>
-
-                        {/* Tombol tiap kategori */}
-                        {categories.map((category, i) => (
+            <form className="px-4 lg:px-36 md:px-10 md:flex md:gap-20 items-start md:pb-20 md:pt-5">
+                <div className="flex md:flex-col md:shrink-0 w-full md:w-auto text-nowrap items-center md:items-start gap-4 md:gap-2 flex-nowrap overflow-x-auto md:overflow-x-hidden mb-5 md:mb-0 sticky top-16 md:top-32 py-5 md:py-0 bg-white z-40">
+                    {categories
+                        .filter((ctg) => ctg.products.length > 0) // hanya kategori yang punya produk
+                        .map((ctg, i) => (
                             <button
                                 type="button"
                                 key={i}
+                                onClick={() => handleClick(ctg.category_name)}
                                 className={clsx(
-                                    "text-xs md:text-sm px-5 md:px-5 py-2 rounded-2xl text-nowrap",
-                                    selectedCategory === category.category_name
-                                        ? "bg-green-50  text-green-700 border font-bold border-green-700"
-                                        : "bg-white text-neutral-700 border font-normal border-neutral-200"
+                                    "md:text-xl text-sm transition md:text-right font-bold md:w-full",
+                                    activeCategory === ctg.category_name
+                                        ? "text-redbrown"
+                                        : "text-black"
                                 )}
-                                onClick={() =>
-                                    setSelectedCategory(
-                                        selectedCategory ===
-                                            category.category_name
-                                            ? null
-                                            : category.category_name
-                                    )
-                                }
                             >
-                                {category.category_name}
+                                {ctg.category_name}
                             </button>
                         ))}
-                    </div>
                 </div>
-            </nav>
-
-            <form
-                
-                className="w-full h-auto px-2 pb-32 overflow-x-hidden pt-48 md:pt-48 md:px-10 lg:px-20"
-            >
-                {/* jika sidebar menutup maka g */}
 
                 <Products
-                    filteredProducts={filteredProducts}
+                    categories={categories}
                     formatRupiah={formatRupiah}
+                    categoryRefs={categoryRefs}
                 />
 
-                 <ProductOptionModal formatRupiah={formatRupiah} />
+                <ProductOptionModal formatRupiah={formatRupiah} />
 
-                <LandingFooter formatRupiah={formatRupiah} />
+                <LandingFooter formatRupiah={formatRupiah} config={config} />
 
                 <Carts
                     data={data}
+                    config={config}
                     isLoading={isLoading}
                     setData={setData}
                     formatRupiah={formatRupiah}
                     handleCheckout={handleCheckout}
                 />
             </form>
-        </>
+        </LandingGuest>
     );
 };
 
