@@ -5,8 +5,8 @@
  */
 
 // Suppress deprecation warnings on Vercel
-error_reporting(E_ALL);
-ini_set('display_errors', 'On');
+error_reporting(E_ALL & ~E_DEPRECATED);
+ini_set('display_errors', 'Off');
 
 // Create required storage directories
 $storagePath = '/tmp/storage';
