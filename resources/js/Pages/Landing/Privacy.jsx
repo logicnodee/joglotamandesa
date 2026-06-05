@@ -5,83 +5,82 @@ const PrivacyPolicy = () => {
         <>
             <Head title="Privacy Policy" />
             <section id="privacy" className="max-w-4xl mx-auto px-6 py-12 text-gray-700 leading-relaxed">
-                <h1 className="text-xl font-bold mb-6 text-black">Privacy Policy</h1>
+                <h1 className="text-xl font-bold mb-6 text-black">Kebijakan Privasi</h1>
 
                 <p className="mb-4">
-                    At <span className="font-bold">Cinnamon Café</span>, we respect and value your privacy. 
-                    This Privacy Policy explains how we collect, use, disclose, and safeguard your personal information 
-                    when you use our website and services, including purchases made through our payment gateway, Midtrans.
+                    Di <span className="font-bold">Joglo Taman Desa</span>, kami sangat menghargai dan melindungi privasi Anda. 
+                    Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, mengungkapkan, dan mengamankan informasi pribadi Anda 
+                    ketika Anda menggunakan situs web dan layanan kami.
                 </p>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">1. Information We Collect</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">1. Informasi yang Kami Kumpulkan</h2>
                 <ul className="list-disc list-inside mb-4 space-y-2">
-                    <li><span className="font-bold">Personal Information:</span> such as your name, phone number, email address, and delivery details when you place an order.</li>
-                    <li><span className="font-bold">Payment Information:</span> including transaction details processed securely via Midtrans. We do not store sensitive payment data such as credit/debit card numbers.</li>
-                    <li><span className="font-bold">Technical Information:</span> such as IP address, browser type, and device information to improve our website’s performance.</li>
+                    <li><span className="font-bold">Informasi Pribadi:</span> seperti nama, nomor telepon, alamat email, dan detail pengiriman saat Anda melakukan pesanan.</li>
+                    <li><span className="font-bold">Informasi Pembayaran:</span> termasuk detail transaksi yang diproses secara aman. Kami tidak menyimpan data sensitif seperti nomor kartu kredit atau debit Anda.</li>
+                    <li><span className="font-bold">Informasi Teknis:</span> seperti alamat IP perangkat, tipe peramban (browser), dan informasi log untuk meningkatkan performa situs.</li>
                 </ul>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">2. How We Use Your Information</h2>
-                <p className="mb-4">We may use your information for the following purposes:</p>
+                <h2 className="text-base font-semibold mt-8 mb-2">2. Bagaimana Kami Menggunakan Informasi Anda</h2>
+                <p className="mb-4">Kami dapat menggunakan informasi Anda untuk tujuan berikut:</p>
                 <ul className="list-disc list-inside mb-4 space-y-2">
-                    <li>To process and deliver your orders.</li>
-                    <li>To facilitate secure payments through Midtrans.</li>
-                    <li>To communicate with you regarding your orders, promotions, or customer support.</li>
-                    <li>To analyze website usage and improve our services.</li>
-                    <li>To comply with legal and regulatory requirements.</li>
+                    <li>Memproses dan mengirimkan pesanan Anda.</li>
+                    <li>Memfasilitasi pembayaran transaksi yang aman pada sistem.</li>
+                    <li>Berkomunikasi dengan Anda mengenai detail pesanan, promosi, atau kendala layanan pelanggan.</li>
+                    <li>Menganalisis penggunaan halaman situs dan meningkatkan mutu layanan.</li>
+                    <li>Mematuhi persyaratan dan regulasi hukum yang berlaku.</li>
                 </ul>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">3. Sharing of Information</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">3. Pembagian Informasi Pribadi</h2>
                 <p className="mb-4">
-                    We do not sell, trade, or rent your personal information to third parties. However, we may share information with:
+                    Kami tidak akan menjual, menukar, atau menyewakan informasi Anda kepada pihak ketiga mana pun. Namun, kami dapat berbagi data dengan:
                 </p>
                 <ul className="list-disc list-inside mb-4 space-y-2">
-                    <li><span className="font-bold">Payment Gateway (Midtrans):</span> for processing your payment transactions securely.</li>
-                    <li><span className="font-bold">Service Providers:</span> who assist us in website operations, delivery, and customer service, bound by confidentiality agreements.</li>
-                    <li><span className="font-bold">Legal Authorities:</span> if required by law or to protect our legal rights.</li>
+                    <li><span className="font-bold">Mitra Pembayaran:</span> untuk memproses dan mengotentikasi transaksi pembayaran secara aman.</li>
+                    <li><span className="font-bold">Penyedia Layanan:</span> yang membantu kami dalam operasi web, jasa pengiriman, atau tim teknis yang terikat kontrak kerahasiaan ketat.</li>
+                    <li><span className="font-bold">Otoritas Hukum:</span> hanya jika diwajibkan oleh hukum atau untuk melindungi hak legal/intelektual kami.</li>
                 </ul>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">4. Data Security</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">4. Keamanan Data</h2>
                 <p className="mb-4">
-                    We implement appropriate technical and organizational measures to safeguard your personal information. 
-                    Payments are processed through Midtrans using secure encryption technology. However, please note that no method 
-                    of transmission over the Internet is completely secure, and we cannot guarantee absolute security.
+                    Kami menerapkan standar operasional, langkah-langkah teknis serta sistem terkripsi yang tepat demi melindungi informasi pribadi Anda. 
+                    Meski demikian, harap dipahami bahwa transmisi data melalui Internet modern tak pernah 100% aman, oleh karenanya kami tidak dapat memberikan jaminan mutlak.
                 </p>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">5. Cookies and Tracking</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">5. Kebijakan "Cookies" dan Pelacakan</h2>
                 <p className="mb-4">
-                    Our website may use cookies and similar technologies to enhance your browsing experience. 
-                    You can adjust your browser settings to refuse cookies, but this may limit certain features of our site.
+                    Situs kami mungkin menggunakan _cookies_ dan teknologi serupa hanya untuk memperbarui pengalaman berselancar Anda. 
+                    Anda dapat mengatur peramban (browser) untuk menolak fungsi _cookies_, walau hal ini dapat membatasi beberapa ketersediaan fitur modern pada situs kami.
                 </p>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">6. Your Rights</h2>
-                <p className="mb-4">You have the right to:</p>
+                <h2 className="text-base font-semibold mt-8 mb-2">6. Hak-Hak Anda</h2>
+                <p className="mb-4">Setiap pengunjung dan tamu di mata kami berhak untuk:</p>
                 <ul className="list-disc list-inside mb-4 space-y-2">
-                    <li>Access and request a copy of your personal data that we hold.</li>
-                    <li>Request correction or deletion of your personal information, subject to legal obligations.</li>
-                    <li>Opt-out of receiving promotional communications at any time.</li>
+                    <li>Mengakses dan meminta salinan riwayat data pesanan pada akunnya.</li>
+                    <li>Meminta perbaikan atau penghapusan sebagian info kontak yang keliru (tunduk pada pertimbangan operasional).</li>
+                    <li>Menolak untuk menerima email promosi dari kami kapan saja.</li>
                 </ul>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">7. Third-Party Links</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">7. Tautan Kunjungan Pihak Ketiga</h2>
                 <p className="mb-4">
-                    Our website may contain links to third-party websites. We are not responsible for the privacy practices 
-                    or content of those sites, and we encourage you to review their privacy policies.
+                    Laman web ini dapat memuat tautan menuju situs lain (seperti navigasi media sosial). Kami tidak bertanggung jawab 
+                    atas kebijakan, privasi, maupun keamanan teknis yang terdapat pada situs eksternal yang di luar wewenang kami tersebut.
                 </p>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">8. Changes to This Privacy Policy</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">8. Perubahan atas Kebijakan Privasi</h2>
                 <p className="mb-4">
-                    We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date.
+                    Jika diperlukan, kami senantiasa merevisi dan memperbarui poin pada Kebijakan Privasi ini. Pembaruan akan selalu dimunculkan di halaman ini beserta rujukan perbaruan tanggal efektif terbaru.
                 </p>
 
-                <h2 className="text-base font-semibold mt-8 mb-2">9. Contact Us</h2>
+                <h2 className="text-base font-semibold mt-8 mb-2">9. Hubungi Kami</h2>
                 <p className="mb-4">
-                    If you have questions about this Privacy Policy or how we handle your personal data, please contact us at:  
-                    <br /> 📍 Cinnamon Café, Jl. Pangeran Suriansyah No. 11, Banjarbaru  
-                    <br /> 📧 Email: cinnamonbdj@gmail.com 
-                    <br /> 📞 Phone/WhatsApp: 082337334815
+                    Bila Anda memiliki masukan terkait Kebijakan Privasi maupun perihal data pribadi Anda bersama kami, Anda bisa menghubungi tim kami di:  
+                    <br /> 📍 {import.meta.env.VITE_APP_NAME || "Joglo Taman Desa"}, {import.meta.env.VITE_APP_ADDRESS || "Bakalankrajan, Kec. Sukun, Kota Malang, Jawa Timur 65148"}  
+                    <br /> 📧 Email: restojoglo@gmail.com 
+                    <br /> 📞 Telepon/WhatsApp: {import.meta.env.VITE_APP_WA || "081233884553"}
                 </p>
 
                 <p className="mt-8 text-sm text-gray-500">
-                    Last updated: {new Date().toLocaleDateString()}
+                    Terakhir diperbarui: {new Date().toLocaleDateString('id-ID')}
                 </p>
             </section>
         </>

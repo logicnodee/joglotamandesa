@@ -22,14 +22,14 @@ const Products = ({ categories, formatRupiah, categoryRefs }) => {
         <div className="w-full pb-32 md:pb-10">
             <div className="w-full relative h-[280px] md:h-[200px] rounded-xl overflow-hidden flex items-center justify-center mb-10">
                 <div className="absolute inset-0 bg-redbrown/50 p-7 md:px-20">
-                    <h1 className="text-3xl font-bold text-white">
-                        Our Menues
+                    <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                        Menu Tradisional & Signature Kami
                     </h1>
-                    <p className="text-base font-regular text-white">
-                        Discover a selection of coffee, food, and beverages
-                        crafted with passion. From classic favorites to unique
-                        creations, each product is made to give you the perfect
-                        balance of taste, comfort, and experience.{" "}
+                    <p className="text-base md:text-lg lg:max-w-3xl font-regular text-white">
+                        Temukan ragam rupa hidangan istimewa yang diracik sepenuh hati. 
+                        Dari resep warisan klasik Nusantara warisan leluhur, hingga menu kreasi 
+                        jagoan koki kami—setiap sajian dihidangkan murni untuk memberikan 
+                        harmoni gizi, pelepas rindu, dan pengalaman bersantap yang sempurna.{" "}
                     </p>
                 </div>
                 <img

@@ -4,21 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
-        <title inertia>{{ config('app.name', 'Cinnamon') }}</title>
+        <title inertia>{{ config('app.name', 'Joglo Taman Desa') }}</title>
 
-        <meta property="og:title" content="Cinnamon - Coffee & Eatery " />
+        <meta property="og:title" content="{{ config('app.name', 'Joglo Taman Desa') }}" />
 <meta property="og:description" content="Digital Solution For Point Of Sales" />
-<meta property="og:url" content="https://coffee.nexvitation.com" />
+<meta property="og:url" content="{{ url('/') }}" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://coffee.nexvitation.com/image.JPG" />
-<meta property="og:image:type" content="image/JPG" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image" content="{{ env('VITE_APP_LOGO', '/assets/cinamon-logo.png') }}" />
 
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" type="image/png" href="{{ env('VITE_APP_LOGO', '/assets/cinamon-logo.png') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -33,7 +27,7 @@
     <body class=" antialiased">
         @inertia
 
-        <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-W54RCRX52yya0oBf"></script>
+        <script type="text/javascript" src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
 {{-- @auth
 @if (in_array(auth()->user()->role, ['admin', 'staff']))
     <script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>

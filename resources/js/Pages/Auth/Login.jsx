@@ -36,22 +36,22 @@ export default function Login({ status }) {
                     <div className="absolute inset-0 md:bg-black/20 bg-black/50 p-8 flex flex-col justify-between">
                         <div className="flex items-center gap-3">
                             <img
-                                src="/assets/cinamon-logo.png"
+                                src={import.meta.env.VITE_APP_LOGO || "/assets/cinamon-logo.png"}
                                 width={50}
                                 className="border rounded-full border-redbrown"
                                 alt=""
                             />
                             <div>
                                 <h1 className="text-xl font-bold text-white">
-                                    Cinnamon{" "}
+                                    Joglo Taman Desa{" "}
                                     <span className="block text-xs font-regular text-white">
-                                        Coffee & Eatery
+                                        
                                     </span>
                                 </h1>
                             </div>
                         </div>
                         <div className="text-sm font-bold text-white self-center md:self-start">
-                            Copyright @2025, Cinnamon
+                            Copyright @2025, Joglo Taman Desa
                         </div>
                     </div>
                 </div>

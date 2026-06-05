@@ -1,7 +1,8 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import clsx from "clsx";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import echo from "@/Pages/utils/echo";
 import { BiCheckDouble, BiPrinter, BiSearch, BiX } from "react-icons/bi";
 import { PiHandWithdraw, PiPencilDuotone, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,6 +17,27 @@ const Index = ({ auth, payments, today_date }) => {
     const [search, setSearch] = useState("");
     const [perPage, setPerPage] = useState(10);
     const [currentPage, setCurrentPage] = useState(1);
+
+    // Menerima notifikasi real-time dari pusher
+    useEffect(() => {
+        echo.channel("payment-channel").listen(".payment-success", (e) => {
+            // Mainkan notifikasi audio (pastikan ada file orderan.wav di dalam public folder)
+            try {
+                const audio = new Audio("/orderan.wav");
+                audio.play().catch((err) => console.log("Audio autoplay di-block: ", err));
+            } catch (err) {
+                console.error(err);
+            }
+
+            // Gunakan router.reload untuk mereload data payments diam-diam dari server tanpa memuat ulang layar
+            router.reload({ only: ["payments"] });
+        });
+
+        // Cleanup function jika user pindah halaman
+        return () => {
+            echo.leaveChannel("payment-channel");
+        };
+    }, []);
 
     const formatRupiah = (value) => {
         return new Intl.NumberFormat("id-ID", {
@@ -118,9 +140,9 @@ const Index = ({ auth, payments, today_date }) => {
         </style>
       </head>
       <body>
-        <div class="text-center bold" style="font-size: 24px;">Cinnamon</div>
+        <div class="text-center bold" style="font-size: 24px;">Joglo Taman Desa</div>
         
-        <div class="text-center" style="font-size: 12px; margin-bottom: 20px;">Coffee & Eatery</div>
+        <div class="text-center" style="font-size: 12px; margin-bottom: 20px;"></div>
         <div class="text-center bold" style="font-size: 14px; margin-bottom: 10px;">${
             payment.transaction.jenis_pesanan == "dinein"
                 ? "Dine in"

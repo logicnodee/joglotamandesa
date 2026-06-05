@@ -33,15 +33,15 @@ export default function LandingGuest({ children }) {
                     >
                         <div className="w-[50px] h-[50px] flex items-center justify-center overflow-hidden rounded-full">
                             <img
-                                src="/assets/cinamon-logo.png"
+                                src={import.meta.env.VITE_APP_LOGO || "/assets/cinamon-logo.png"}
                                 className="w-full h-full object-cover"
-                                alt="Cinnamon Logo"
+                                alt="Joglo Taman Desa Logo"
                             />
                         </div>
                         <h1 className="text-sm font-bold text-redbrown">
-                            Cinnamon{" "}
+                            Joglo Taman Desa{" "}
                             <span className="block text-xs font-regular text-black">
-                                Coffee & Eatery
+                                
                             </span>
                         </h1>
                     </Link>
@@ -99,16 +99,16 @@ export default function LandingGuest({ children }) {
                 {url != '/products' && url != '/menu' && (
                     <div className="py-4 px-5 flex items-center gap-2 justify-center bg-redbrown">
                     <h1 className="md:text-sm hidden md:flex text-xs font-bold text-white text-center">
-                        Contact us to make a reservation, talk with us!
+                        Hubungi kami untuk melakukan reservasi atau bertanya!
                     </h1>
                     <h1 className="md:text-sm md:hidden text-xs font-bold text-white text-center">
-                        Make a reservation
+                        Lakukan Reservasi
                     </h1>
                     <a
-                        href="https://wa.me/6282337334815"
+                        href={`https://wa.me/62${(import.meta.env.VITE_APP_WA || "81233884553").replace(/^0+/, '')}`}
                         className="px-5 py-1 rounded-xl bg-white md:text-sm text-xs md:font-bold text-redbrown hover:bg-gray-100 transition-colors"
                     >
-                        Reservation
+                        Reservasi
                     </a>
                 </div>
                 )}

@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (request()->header('x-forwarded-proto') === 'https' || str_contains(request()->getHost(), 'ngrok')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
         // Vite::prefetch(concurrency: 3);
         // $this->app->booted(function () {
         //     $schedule = $this->app->make(Schedule::class);

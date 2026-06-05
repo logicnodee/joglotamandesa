@@ -32,7 +32,10 @@ Route::middleware('guest')->group(function () {
     })->name('login')->middleware('throttle:10,1'); // 10 kali per menit cukup
 
     Route::get('/', function () {
-        return Inertia::render('Landing/Index');
+        $featuredProduct = \App\Models\Product::where('is_stock_available', 0)->inRandomOrder()->first();
+        return Inertia::render('Landing/Index', [
+            'featuredProduct' => $featuredProduct
+        ]);
     })->name('index')->middleware('throttle:60,1'); // halaman umum bisa longgar
 
     Route::get('/about', function () {

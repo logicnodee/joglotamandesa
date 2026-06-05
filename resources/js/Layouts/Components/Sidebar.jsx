@@ -18,8 +18,10 @@ import { Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
 
 const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
+    const { url } = usePage();
+
     const [openDropdowns, setOpenDropdowns] = useState({
-        manajemen: false,
+        manajemen: url.startsWith('/dashboard/user') || url.startsWith('/dashboard/categorie') || url.startsWith('/dashboard/product'),
     });
     const toggleDropdown = (key) => {
         setOpenDropdowns((prev) => ({
@@ -27,8 +29,6 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
             [key]: !prev[key],
         }));
     };
-
-    const { url } = usePage();
 
     return (
         <nav
@@ -47,7 +47,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                 )}
             >
                 <div className="flex items-center gap-1 pl-1">
-                    <img src={"/assets/cinamon-logo.png"} width={50} className="rounded-full" alt="" />
+                    <img src={import.meta.env.VITE_APP_LOGO || "/assets/cinamon-logo.png"} width={50} className="rounded-full" alt="" />
                     {!isSidebarClosed && (
                         <h1
                             className={clsx(
@@ -55,7 +55,7 @@ const Sidebar = ({ isSidebarClosed, toggleSidebar, user, name }) => {
                             )}
                         >
                             {name}
-                            <span className="block font-regular text-black text-xs">Coffee & Eatery</span>
+                            <span className="block font-regular text-black text-xs">Restoran</span>
                         </h1>
                     )}
                 </div>

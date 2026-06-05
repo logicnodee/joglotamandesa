@@ -2,7 +2,7 @@ import LandingGuest from "@/Layouts/LandingGuest";
 import { Head, Link } from "@inertiajs/react";
 import Footer from "./Components/Footer";
 
-const Index = () => {
+const Index = ({ featuredProduct }) => {
     return (
         <LandingGuest>
             <Head title={"Beranda"} />
@@ -17,7 +17,7 @@ const Index = () => {
                     </div>
                     <div className="z-30">
                         <h1 className="text-5xl font-bold text-redbrown">
-                            Coffee and pastries: the perfect pair to start a day
+                            Hidangan lezat dan suasana nyaman: perpaduan sempurna untuk memulai hari.
                         </h1>
 
                         <div className="gap-2 mt-20 md:mt-28 flex md:flex-nowrap flex-wrap items-center">
@@ -25,46 +25,46 @@ const Index = () => {
                                 href="#product"
                                 className="text-sm font-bold inline-block text-white px-5 py-2.5 rounded-xl bg-redbrown border border-transparent hover:opacity-50 transition"
                             >
-                                See Our Products
+                                Lihat Menu Kami
                             </a>
                             <div className="flex items-center gap-3">
                                 <a
-                                    href="https://wa.me/6282337334815"
+                                    href={`https://wa.me/62${(import.meta.env.VITE_APP_WA || "81233884553").replace(/^0+/, '')}`}
                                     className="text-sm font-bold inline-block text-redbrown px-5 py-2.5 rounded-xl border border-redbrown hover:bg-redbrown hover:text-white transition"
                                 >
-                                    Reservation
+                                    Reservasi
                                 </a>
                                 <a
-                                    href="https://www.instagram.com/cinnamon.bdj"
+                                    href={import.meta.env.VITE_APP_INSTAGRAM || "https://www.instagram.com/restojoglo"}
                                     target="_blank"
                                 >
                                     <img src="/assets/ig.png" alt="" />
                                 </a>
-                                <a href="https://maps.app.goo.gl/AgzXvXPNxHvhjqhC8" target="_blank">
+                                <a href={import.meta.env.VITE_APP_GMAPS || "https://maps.app.goo.gl/WoN7QdnW8wCPTTb7A"} target="_blank">
                                     <img src="/assets/maps.png" alt="" />
                                 </a>
                             </div>
                         </div>
                         <div className="mt-5">
                             <div className="text-sm text-redbrown font-bold">
-                                Open Daily
+                                Buka Setiap Hari
                                 <span className="font-regular block">
-                                    <span className="font-bold">Weekday</span> |
+                                    <span className="font-bold">Hari Biasa</span> |
                                     09:00 AM - 22.30 PM{" "}
                                     <span className="block"></span>
-                                    <span className="font-bold">Weekend</span> |
+                                    <span className="font-bold">Akhir Pekan</span> |
                                     08:00 AM - 23.00 PM
                                 </span>
                             </div>
                             <span className="block text-sm text-redbrown font-medium">
-                                Jl. Pangeran Suriansyah No. 11, Banjarbaru
+                                {import.meta.env.VITE_APP_ADDRESS || "Bakalankrajan, Kec. Sukun, Kota Malang, Jawa Timur 65148"}
                             </span>
                         </div>
                     </div>
                     <div className="md:static absolute inset-0 z-20">
                         <img
                             src="/assets/landing/1.webp"
-                            alt="Cinnamon Coffee & Eatery"
+                            alt="Joglo Taman Desa"
                             className="h-full object-cover"
                         />
                     </div>
@@ -73,19 +73,18 @@ const Index = () => {
                 <div className="grid md:grid-cols-3 gap-10 px-4 md:px-20 mt-10">
                     <div>
                         <h1 className="text-3xl md:text-5xl font-bold text-redbrown">
-                            Breathe in the stillness, sip something nice, ...
+                            Nikmati ketenangan, rasakan setiap suapan dengan santai, ...
                         </h1>
                     </div>
                     <div className="">
                         <img
                             src="/assets/landing/7.webp"
-                            alt="Cinnamon Coffee & Eatery"
+                            alt="Joglo Taman Desa"
                         />
                     </div>
                     <div className="self-end">
                         <h1 className="text-3xl md:text-5xl font-bold text-redbrown">
-                            ...and let this outdoor serenity be your favorite
-                            escape.
+                            ...dan jadikan suasana alam yang asri ini sebagai tempat pelarian favorit Anda.
                         </h1>
                     </div>
                 </div>
@@ -95,39 +94,23 @@ const Index = () => {
                     className="bg-neutral-50 w-full mt-10 px-4 md:px-20 py-20"
                 >
                     <h1 className="text-3xl md:max-w-[70%] font-bold text-redbrown mb-10">
-                        Cinnamon Café is more than just a place to enjoy good
-                        coffee and food — it’s a space designed for comfort,
-                        connection, and unforgettable moments
+                        Joglo Taman Desa lebih dari sekadar tempat menikmati hidangan lezat — ini adalah ruang kenangan yang dirancang untuk kenyamanan, kebersamaan, dan bertukar momen bahagia.
                     </h1>
                     <p className="text-xl leading-relaxed  text-black mb-5">
-                        Founded on August 8, 2022, Cinnamon Café was created as
-                        a cozy space with a minimalist concept, unique wall
-                        ornaments, and a variety of photo spots perfect for
-                        capturing memorable moments. Designed as more than just
-                        a café, it’s a place to relax, unwind, and gather with
-                        friends or family.
+                        Berdiri pada 29 Maret 2022, Joglo Taman Desa lahir sebagai restoran berkonsep ruang terbuka asri bergaya tradisional Nusantara yang menenangkan. Dikelilingi ornamen kayu klasik dan ragam sudut estetis untuk berfoto, tempat ini dirancang melampaui kedai makan biasa—ia adalah rumah singgah ideal untuk bersantai dan bercengkrama bersama keluarga atau kolega tercinta.
                     </p>
                     <p className="text-xl leading-relaxed  text-black mb-5">
-                        Beyond its inviting atmosphere, Cinnamon Café is
-                        well-loved for its signature menu, offering flavors that
-                        appeal to both the young and the young at heart. Our
-                        dishes and beverages have become favorites across
-                        generations, making every visit a delightful experience.
+                        Selain pesona alaminya, Joglo Taman Desa sangat diminati karena deretan mahakarya kulinernya yang otentik. Hidangan khas kami dengan bangga menghidupkan kembali cita rasa legendaris yang sempurna memanjakan selera segala usia. Setiap porsi yang tersaji di meja perlahan menjadi saksi perbincangan hangat lintas generasi, memoles setiap kunjungan agar terasa amat berkesan.
                     </p>
                     <p className="text-xl leading-relaxed  text-black">
-                        It’s no surprise that Cinnamon Café has become a popular
-                        destination, especially among young people. With
-                        delicious food, a comfortable setting, and affordable
-                        prices, we aim to create a place where everyone feels
-                        welcome.
+                        Tak pelak, kemolekan alam berpadu cita rasa ini sukses menghantarkan Joglo Taman Desa sebagai tujuan rekreasi santapan masyarakat. Bersama kepuasan hidangan yang terjaga, ruang sejuk, dan harga yang bersahabat, kami terus hadir dan bersiap menyambut kehadiran istimewa Anda dengan sukacita.
                     </p>
                 </section>
 
                 <section id="gallery" className="md:px-20 py-20 px-4">
                     <div className="text-center mb-20">
                         <p className="text-3xl font-bold text-redbrown md:max-w-[60%] mx-auto">
-                            Take a glimpse into the cozy vibes of Cinnamon Café
-                            — where every corner tells a story worth capturing.
+                            Intip suasana sejuk Joglo Taman Desa — di mana rasanya setiap sudut bangunan menyajikan cerita manis yang pantas diabadikan.
                         </p>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 ">
@@ -230,40 +213,35 @@ const Index = () => {
                     <div className="relative w-full overflow-hidden">
                         {/* Background Text */}
                         <h2 className="text-9xl font-regular capitalize -translate-x-20 text-redbrown/10 whitespace-nowrap pointer-events-none select-none">
-                            our product our product our product
+                            menu kami menu kami menu kami
                         </h2>
 
                         {/* Foreground Title */}
                         <div className="relative z-10 -top-10">
                             <h3 className="text-5xl md:text-7xl font-bold text-redbrown">
-                                Our Product
+                                Menu Unggulan
                             </h3>
                         </div>
                     </div>
                     <div className="grid md:grid-cols-3 gap-10">
                         <div className="flex flex-col justify-between">
                             <h1 className="text-xl md:text-3xl font-bold text-redbrown">
-                                Chicken Steak{" "}
-                                <span className="block text-base font-regular">
-                                    (Mushroom, Barbeque, Blackpepper)
-                                </span>
+                                {featuredProduct ? featuredProduct.name : "Chicken Steak"}{" "}
                             </h1>
-                            <p className="text-sm md:text-xl font-bold text-redbrown italic">
-                                From the fiery flames to the final plating every
-                                step is a masterpiece. Our Chicken Steak is
-                                crafted with precision, using open-flame cooking
-                                to lock in smoky aromas, create a golden crust,
-                                and deliver a rich, unforgettable taste.
+                            <p className="text-sm md:text-xl font-bold text-redbrown italic mt-4">
+                                "Sajian istimewa dari dapur kami yang dibuat dengan penuh ketelitian. Setiap hidangan menghadirkan pengalaman rasa manis, gurih, dan penuh cita rasa untuk menyempurnakan hari Anda."
                             </p>
                         </div>
-                        <div>
-                            <img src="/assets/landing/3.webp" alt="" />
+                        <div className="flex items-center justify-center">
+                            {featuredProduct && featuredProduct.image ? (
+                                <img src={`/storage/${featuredProduct.image}`} alt={featuredProduct.name} className="w-full h-[300px] object-cover rounded-2xl shadow-xl" />
+                            ) : (
+                                <img src="/assets/landing/3.webp" alt="Menu" className="w-full h-[300px] object-cover rounded-2xl shadow-xl" />
+                            )}
                         </div>
                         <div className="self-end">
                             <p className="text-xl font-bold text-redbrown">
-                                Potongan ayam lembut yang dipanggang sempurna,
-                                disajikan dengan saus spesial yang kaya rasa,
-                                ditemani kentang goreng renyah dan sayuran segar
+                                {featuredProduct && featuredProduct.description ? featuredProduct.description : "Potongan lembut yang dipanggang sempurna, disajikan dengan bumbu spesial yang kaya rasa."}
                             </p>
                         </div>
                     </div>
@@ -272,7 +250,7 @@ const Index = () => {
                             href={route("product")}
                             className="text-sm font-medium text-white bg-redbrown rounded-xl px-5 py-2.5"
                         >
-                            See all &gt;&gt;
+                            Lihat semua &gt;&gt;
                         </Link>
                     </div>
                 </section>

@@ -10,8 +10,7 @@ const Gallery = () => {
             <section id="gallery" className="md:px-20 py-20 px-4">
                     <div className="text-center mb-20">
                         <p className="text-3xl font-bold text-redbrown md:max-w-[60%] mx-auto">
-                            Take a glimpse into the cozy vibes of Cinnamon Café
-                            — where every corner tells a story worth capturing.
+                            Intip suasana sejuk Joglo Taman Desa — di mana rasanya setiap sudut bangunan menyajikan cerita manis yang pantas diabadikan.
                         </p>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 ">

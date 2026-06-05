@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 export default function AuthenticatedLayout({ children }) {
     const user = usePage().props.auth.user;
 
-    const name = "Cinnamon";
+    const name = "Joglo Taman Desa";
 
     const { isSidebarClosed, toggleSidebar } = useSidebarStore();
 
@@ -61,7 +61,7 @@ export default function AuthenticatedLayout({ children }) {
                             <div className="flex items-start gap-2">
                                 <div className="w-10 h-10 flex items-center justify-center overflow-hidden rounded-xl bg-gray-100">
                                     <img
-                                        src="/assets/cinamon-logo.png"
+                                        src={import.meta.env.VITE_APP_LOGO || "/assets/cinamon-logo.png"}
                                         alt="Logo"
                                     />
                                 </div>

@@ -1,0 +1,1 @@
+import{j as e,Y as t}from"./app-CYkYLgMJ.js";const n=({link:r})=>e.jsx(t,{href:route(r),className:"text-xs font-regular hover:text-redbrown py-1.5 px-4 hover:bg-redbrown/20 bg-redbrown text-white transition rounded-xl",children:"Kembali"});export{n as B};

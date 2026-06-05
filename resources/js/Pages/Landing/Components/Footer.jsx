@@ -14,15 +14,15 @@ const Footer = () => {
             <div className="md:flex items-start justify-between gap-20">
                 <div className="flex items-center gap-2">
                     <img
-                        src="/assets/cinamon-logo.png"
+                        src={import.meta.env.VITE_APP_LOGO || "/assets/cinamon-logo.png"}
                         className="rounded-full md:w-[100px] md:h-[100px] w-[50px] h-[50px]"
                         
                         alt=""
                     />
                     <h1 className="text-2xl font-bold text-white">
-                        Cinnamon{" "}
+                        Joglo Taman Desa{" "}
                         <span className="block text-sm font-regular">
-                            Coffee & Eatery
+                            
                         </span>
                     </h1>
                 </div>
@@ -33,11 +33,11 @@ const Footer = () => {
                     </p>
                     <p className="text-sm font-medium text-white flex items-start gap-2 mb-3 leading-relaxed">
                         <BsPinMapFill />
-                        Jl. Pangeran Suriansyah No. 11, Banjarbaru, Kalimantan
+                        {import.meta.env.VITE_APP_ADDRESS || "Bakalankrajan, Kec. Sukun, Kota Malang, Jawa Timur 65148"}
                         Selatan
                     </p>
                     <a
-                        href="https://wa.me/6282337334815"
+                        href={`https://wa.me/62${(import.meta.env.VITE_APP_WA || "81233884553").replace(/^0+/, '')}`}
                         className="text-sm font-medium text-white flex items-center gap-2"
                     >
                         <PiWhatsappLogoFill />
@@ -46,7 +46,7 @@ const Footer = () => {
                 </div>
                 <div className="md:mt-7 mt-20 md:max-w-[500px]">
                     <p className="font-bold text-sm text-white mb-3">
-                        A Little Closer to Cinnamon Café
+                        A Little Closer to Joglo Taman Desa
                     </p>
                     <p className="text-sm font-medium text-white">
                         Cozy space with a minimalist concept, unique wall
@@ -71,7 +71,7 @@ const Footer = () => {
 
             <div className="md:flex items-center justify-between mt-10">
                 <div className="md:flex items-center gap-10 text-white text-sm">
-                    <span>© 2025 Cinnamon. All rights reserved</span>
+                    <span>© 2025 Joglo Taman Desa. All rights reserved</span>
                     <ul className="md:list-disc md:flex items-center gap-10">
                         <li>
                             <Link
@@ -94,13 +94,13 @@ const Footer = () => {
 
                 <div className="mt-10 md:mt-0 flex items-center md:justify-start justify-center gap-2">
                     <a
-                        href="https://www.instagram.com/cinnamon.bdj/?utm_source=ig_web_button_share_sheet"
+                        href={import.meta.env.VITE_APP_INSTAGRAM || "https://www.instagram.com/restojoglo"}
                         className="w-10 h-10 rounded-full flex items-center justify-center bg-white"
                     >
                         <PiInstagramLogo className="w-7 h-7 " />
                     </a>
                     <a
-                        href="https://www.tiktok.com/@cinnamon.bdj"
+                        href={import.meta.env.VITE_APP_TIKTOK || "https://www.tiktok.com/@restojoglo"}
                         className="w-10 h-10 rounded-full flex items-center justify-center bg-white"
                     >
                         <PiTiktokLogo className="w-7 h-7 " />

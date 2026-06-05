@@ -4,7 +4,7 @@ import React, { forwardRef } from "react";
 const Receipt = forwardRef(({ payment, formatRupiah }, ref) => {
   return (
     <div ref={ref} style={{ fontFamily: "monospace", fontSize: "12px", width: "240px", padding: "10px" }}>
-      <div style={{ textAlign: "center", fontWeight: "bold" }}>Cinnamon</div>
+      <div style={{ textAlign: "center", fontWeight: "bold" }}>Joglo Taman Desa</div>
       <div style={{ textAlign: "center" }}>
         {new Date(payment.created_at).toLocaleString()}
       </div>

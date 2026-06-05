@@ -393,6 +393,9 @@ class OrderController extends Controller
                     'nama_pelanggan' => $transaction->nama_pelanggan,
                     'message' => 'Transaksi baru atas nama ' . $transaction->nama_pelanggan,
                 ]);
+
+                // Memicu trigger real-time websocket
+                event(new \App\Events\PaymentSuccess($transaction->id, $transaction->nama_pelanggan));
             }
 
             $response = Http::asForm()->post('https://api.pushover.net/1/messages.json', [

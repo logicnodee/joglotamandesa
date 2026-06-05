@@ -12,33 +12,18 @@ const About = () => {
                     className="bg-neutral-50 w-full px-4 md:px-20 py-20"
                 >
                     <h1 className="text-3xl md:max-w-[70%] font-bold text-redbrown mb-10">
-                        Cinnamon Café is more than just a place to enjoy good
-                        coffee and food — it’s a space designed for comfort,
-                        connection, and unforgettable moments
+                        Joglo Taman Desa lebih dari sekadar tempat menikmati hidangan lezat — ini adalah ruang kenangan yang dirancang untuk kenyamanan, kebersamaan, dan bertukar momen bahagia.
                     </h1>
 
                     
                     <p className="text-xl leading-relaxed  text-black mb-5">
-                        Founded on August 8, 2022, Cinnamon Café was created as
-                        a cozy space with a minimalist concept, unique wall
-                        ornaments, and a variety of photo spots perfect for
-                        capturing memorable moments. Designed as more than just
-                        a café, it’s a place to relax, unwind, and gather with
-                        friends or family.
+                        Berdiri pada 29 Maret 2022, awalnya restoran ini dikenal luas dengan nama <strong>Ocean Garden Joglo Wagir</strong>, sebuah restoran berkonsep ruang terbuka asri bergaya tradisional Nusantara. Terhitung mulai tanggal <strong>1 April 2026</strong>, perjalanan kami memasuki babak baru dan resmi berganti nama menjadi <strong>Joglo Taman Desa</strong>. Dikelilingi ornamen kayu klasik dan ragam sudut estetis untuk berfoto, tempat ini dirancang melampaui kedai makan biasa—ia adalah rumah singgah ideal untuk bersantai dan bercengkrama bersama keluarga atau kolega tercinta.
                     </p>
                     <p className="text-xl leading-relaxed  text-black mb-5">
-                        Beyond its inviting atmosphere, Cinnamon Café is
-                        well-loved for its signature menu, offering flavors that
-                        appeal to both the young and the young at heart. Our
-                        dishes and beverages have become favorites across
-                        generations, making every visit a delightful experience.
+                        Selain pesona alaminya, Joglo Taman Desa sangat diminati karena deretan mahakarya kulinernya yang otentik. Hidangan khas kami dengan bangga menghidupkan kembali cita rasa legendaris yang sempurna memanjakan selera segala usia. Setiap porsi yang tersaji di meja perlahan menjadi saksi perbincangan hangat lintas generasi, memoles setiap kunjungan agar terasa amat berkesan.
                     </p>
                     <p className="text-xl leading-relaxed  text-black">
-                        It’s no surprise that Cinnamon Café has become a popular
-                        destination, especially among young people. With
-                        delicious food, a comfortable setting, and affordable
-                        prices, we aim to create a place where everyone feels
-                        welcome.
+                        Tak pelak, kemolekan alam berpadu cita rasa ini sukses menghantarkan Joglo Taman Desa sebagai tujuan rekreasi santapan masyarakat. Bersama kepuasan hidangan yang terjaga, ruang sejuk, dan harga yang bersahabat, kami terus hadir dan bersiap menyambut kehadiran istimewa Anda dengan sukacita.
                     </p>
                 </section>
 
