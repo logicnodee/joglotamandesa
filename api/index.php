@@ -18,4 +18,11 @@ if (!is_dir($storagePath)) {
     mkdir($storagePath . '/logs', 0777, true);
 }
 
+// Copy SQLite database to /tmp so it can create lock/wal files (Vercel is read-only)
+$sourceDb = __DIR__ . '/../database/database.sqlite';
+$targetDb = '/tmp/database.sqlite';
+if (file_exists($sourceDb) && !file_exists($targetDb)) {
+    copy($sourceDb, $targetDb);
+}
+
 require __DIR__ . '/../public/index.php';
