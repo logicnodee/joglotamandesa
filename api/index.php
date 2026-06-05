@@ -5,7 +5,7 @@
  */
 
 // Suppress deprecation warnings on Vercel
-error_reporting(E_ALL & ~E_DEPRECATED);
+error_reporting(E_ALL);
 ini_set('display_errors', 'On');
 
 // Create required storage directories

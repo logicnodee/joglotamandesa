@@ -64,12 +64,12 @@ export default function DashboardIndex({ auth, payments, dates }) {
     }, [payments, filter, startDate, endDate]);
 
     const items = useMemo(
-        () => filteredPayments?.flatMap?.((tx) => tx.transaction.items) ?? [],
+        () => filteredPayments?.flatMap?.((tx) => tx.transaction?.items ?? []) ?? [],
         [filteredPayments]
     );
 
     const totalPendapatan = filteredPayments.reduce(
-        (sum, tx) => sum + parseFloat(tx.transaction.subtotal),
+        (sum, tx) => sum + parseFloat(tx.transaction?.subtotal || 0),
         0
     );
 
@@ -111,7 +111,7 @@ export default function DashboardIndex({ auth, payments, dates }) {
                 day: "2-digit",
                 month: "short",
             });
-            data[label] = (data[label] || 0) + parseFloat(tx.subtotal);
+            data[label] = (data[label] || 0) + parseFloat(tx.transaction?.subtotal || 0);
         }
         const labels = Object.keys(data);
         return {
