@@ -17,7 +17,7 @@ class ProductSeeder extends Seeder
                 'id' => Str::uuid(),
                 'name' => 'Kakap Asam Manis',
                 'description' => 'Ikan kakap goreng yang dipadu dengan saus asam manis khas, menghadirkan cita rasa lezat yang sempurna. Disajikan dengan pelengkap yang menambah kenikmatan di setiap suapan.',
-                'image' => 'products/espresso.jpg',
+                'image' => 'products/07d5eb3d-8cfd-4e31-9f74-1a38f1fb9316.webp',
                 'price' => 48000,
                 'total_price' => 48000,
                 'discount' => 0,
@@ -36,7 +36,7 @@ class ProductSeeder extends Seeder
                 'description' => 'Potongan ayam lembut yang dipanggang sempurna,
 disajikan dengan saus spesial yang kaya rasa, ditemani
 kentang goreng renyah dan sayuran segar.',
-                'image' => 'products/espresso.jpg',
+                'image' => 'products/d9e79b5b-fd02-40fa-a16d-bf8d828c1d3b.webp',
                 'price' => 95000,
                 'total_price' => 95000,
                 'discount' => 0,
