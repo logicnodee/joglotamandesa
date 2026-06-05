@@ -26,6 +26,7 @@
   ],
   "env": {
     "APP_ENV": "production",
+    "APP_KEY": "base64:giC3fCgxqK8bDrp0uA2mkA7kmV+WDpsJhxe3prcxLOc=",
     "APP_DEBUG": "false",
     "CACHE_STORE": "array",
     "SESSION_DRIVER": "cookie",
