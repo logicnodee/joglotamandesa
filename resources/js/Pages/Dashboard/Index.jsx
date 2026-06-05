@@ -11,6 +11,7 @@ import {
     ArcElement,
     Tooltip,
     Legend,
+    Filler,
 } from "chart.js";
 import { Bar, Line, Pie } from "react-chartjs-2";
 import Swal from "sweetalert2";
@@ -26,7 +27,8 @@ ChartJS.register(
     PointElement,
     ArcElement,
     Tooltip,
-    Legend
+    Legend,
+    Filler
 );
 
 const formatRupiah = (value) =>
