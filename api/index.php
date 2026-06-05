@@ -24,5 +24,7 @@ $targetDb = '/tmp/database.sqlite';
 if (file_exists($sourceDb) && !file_exists($targetDb)) {
     copy($sourceDb, $targetDb);
 }
+// Fix Laravel path stripping for /api routes on Vercel
+$_SERVER['SCRIPT_NAME'] = '/index.php';
 
 require __DIR__ . '/../public/index.php';
